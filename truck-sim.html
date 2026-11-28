@@ -201,15 +201,42 @@ function ResumeCallback(){ isPausedGame=false; YG2Instance('SetPauseGame','false
 
 /* ── PART INDIRME ─────────────────────────────────────────── */
 async function fetchParts(baseUrl, partCount) {
-  var parts=[];
-  for(var i=0;i<partCount;i++){
-    var r=await fetch(baseUrl+'.part'+i);
-    if(!r.ok) throw new Error('part'+i+': HTTP '+r.status);
-    parts.push(new Uint8Array(await r.arrayBuffer()));
+  // Descarga paralela limitada: evita esperar a cada fragmento por separado
+  // y reduce el riesgo de saturar el CDN con demasiadas conexiones.
+  var parts = new Array(partCount);
+  var next = 0;
+  var workers = Math.min(4, partCount);
+  async function worker() {
+    while (true) {
+      var i = next++;
+      if (i >= partCount) return;
+      var url = baseUrl + '.part' + i;
+      var lastError;
+      for (var attempt = 0; attempt < 3; attempt++) {
+        try {
+          var response = await fetch(url, { cache: 'force-cache' });
+          if (!response.ok) throw new Error('part' + i + ': HTTP ' + response.status);
+          parts[i] = new Uint8Array(await response.arrayBuffer());
+          lastError = null;
+          break;
+        } catch (error) {
+          lastError = error;
+          if (attempt < 2) await new Promise(function(resolve) {
+            setTimeout(resolve, 400 * (attempt + 1));
+          });
+        }
+      }
+      if (lastError) throw lastError;
+    }
   }
-  var total=parts.reduce(function(s,p){return s+p.length;},0);
-  var merged=new Uint8Array(total); var off=0;
-  for(var j=0;j<parts.length;j++){merged.set(parts[j],off);off+=parts[j].length;}
+  await Promise.all(Array.from({ length: workers }, worker));
+  var total = parts.reduce(function(sum, part) { return sum + part.length; }, 0);
+  var merged = new Uint8Array(total);
+  var offset = 0;
+  for (var j = 0; j < parts.length; j++) {
+    merged.set(parts[j], offset);
+    offset += parts[j].length;
+  }
   return merged;
 }
 function brotliBlobUrl(uint8,filename){
@@ -252,12 +279,20 @@ var script=document.createElement("script");
 script.src=buildUrl+"/"+LOADER+".loader.js";
 script.onload=async function(){
   try {
-    var dataBytes=await fetchParts(buildUrl+"/"+DATA_FILE+".data.br", DATA_PARTS);
-    var wasmBytes=await fetchParts(buildUrl+"/"+WASM_FILE+".wasm.br", WASM_PARTS);
-    config.dataUrl = brotliBlobUrl(dataBytes, DATA_FILE+".data.br");
-    config.codeUrl = brotliBlobUrl(wasmBytes,  WASM_FILE+".wasm.br");
-    await preloadBundle();
-  } catch(e){ alert("Download error: "+e.message); return; }
+    // Los tres grupos son independientes: descargarlos a la vez reduce
+    // el tiempo de espera total sin aumentar el paralelismo por grupo.
+    var results = await Promise.all([
+      fetchParts(buildUrl + "/" + DATA_FILE + ".data.br", DATA_PARTS),
+      fetchParts(buildUrl + "/" + WASM_FILE + ".wasm.br", WASM_PARTS),
+      preloadBundle()
+    ]);
+    config.dataUrl = brotliBlobUrl(results[0], DATA_FILE + ".data.br");
+    config.codeUrl = brotliBlobUrl(results[1], WASM_FILE + ".wasm.br");
+  } catch(e){
+    console.error("[Truck Simulator] Download error:", e);
+    alert("Download error: " + e.message);
+    return;
+  }
 
   StartUnityInstance=function(){
     createUnityInstance(canvas,config,function(progress){
@@ -569,7 +604,4 @@ document.body.appendChild(script);
 
 
 ]]&gt;</content>
-</moduleprefs></module><script src="https://cdn.jsdelivr.net/gh/createzalma6z/seyya774@8b855df/Build/f4a132285f3b5aeda3bf8f66bb4522ed.loader.js"></script>
-          
-          
-        <script src="https://cdn.jsdelivr.net/gh/createzalma6z/seyya774@8b855df/Build/b300d4dc247078e48f3f810442a7133b.framework.js"></script><button style="position: fixed; top: 0px; left: 0px; width: 100%; height: 100%; z-index: 9999; background-color: rgba(0, 0, 0, 0); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; cursor: default;"></button></body></html>
+</moduleprefs></module><button style="position: fixed; top: 0px; left: 0px; width: 100%; height: 100%; z-index: 9999; background-color: rgba(0, 0, 0, 0); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; cursor: default;"></button></body></html>
