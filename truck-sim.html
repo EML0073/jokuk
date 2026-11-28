@@ -1,607 +1,826 @@
-<html lang="en-us"><head>
-            <style>
-              body, html {
-                margin: 0;
-                padding: 0;
-                overflow: hidden;
-                height: 100%;
-                width: 100%;
-              }
-            </style>
-          <script src="/sdk.js"></script><script id="eq-discover-mathjax-check" src="chrome-extension://hjngolefdpdnooamgdldlkjgmdcmcjnc/content/mathJaxBundle.js"></script></head>
-          <body class="dark">
-            <!--?xml version="1.0" encoding="UTF-8" ?-->
-<module>
-<moduleprefs title="classroom">
+<html lang="en"><head><script id="eq-discover-mathjax-check" src="chrome-extension://hjngolefdpdnooamgdldlkjgmdcmcjnc/content/mathJaxBundle.js"></script></head><body><module>
+<moduleprefs title="classrsoomgoogle">
 <content type="html"><!--[CDATA[
-
 
 <!DOCTYPE html-->
 
 
 <meta charset="utf-8">
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Game</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/createzalma6z/seyya774@main/style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>nitro.car</title>
 <style>
-  canvas:focus{outline:none;}
-  html,body{padding:0;margin:0;overflow:hidden;height:100%;
-    -webkit-touch-callout:none;-webkit-user-select:none;-moz-user-select:none;
-    -ms-user-select:none;user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0);}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1730;color:#f3f7ff;font:16px system-ui,sans-serif}
+iframe{display:block;border:0;width:100%;height:100%}
+p{position:absolute;inset:auto 0 45%;text-align:center;margin:0}
+a{color:inherit}
 </style>
 
 
-<div id="unity-container" class="unity-desktop">
-  <canvas id="unity-canvas" tabindex="-1" width="1025" height="1032" style="cursor: default;"></canvas>
-</div>
-<div id="loading-cover" style="display: none;">
-  <div id="unity-loading-bar">
-    <div id="unity-logo"><img src="https://cdn.jsdelivr.net/gh/createzalma6z/seyya774@main/logo.png" onerror="this.style.display='none'"></div>
-    <div id="unity-progress-bar-empty" style="">
-      <div id="unity-progress-bar-full" style="width: 100%;"></div>
-    </div>
-    <div class="spinner" style="display: none;"></div>
-  </div>
-</div>
+<iframe id="nitro-car-game" title="nitro.car" allow="autoplay; fullscreen; gamepad; clipboard-write" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;base href=&quot;https://cdn.jsdelivr.net/gh/nitrocargit/files@f379ae2eca99a8b7e0278a91e05dee8438dfafbe/&quot;&gt;
+    &lt;script&gt;(()=&gt;{let e=false;try{e=WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch{}const s=document.createElement(&quot;link&quot;);Object.assign(s,{rel:&quot;preload&quot;,as:&quot;fetch&quot;,crossOrigin:&quot;anonymous&quot;,href:e?&quot;./assets/mt9sAKpN.wasm&quot;:&quot;./assets/5ZzLvcXp.wasm&quot;});document.head.append(s)})();&lt;/script&gt;
 
-<script>
-window.YaGames = { init: function() {
-  var sdk = {
-    environment: { app:{id:'0'}, i18n:{lang:'en',tld:'com'}, browser:{lang:'en'}, payload:null },
-    deviceInfo: { type:'desktop',
-      isMobile:  function(){ return false; },
-      isDesktop: function(){ return true;  },
-      isTablet:  function(){ return false; },
-      isTV:      function(){ return false; }
-    },
-    screen: { fullscreen:{ status:'off',
-      request:function(){ return Promise.resolve(); },
-      exit:   function(){ return Promise.resolve(); }
-    }},
-    adv: {
-      showFullscreenAdv: function(o){ if(o&&o.callbacks&&o.callbacks.onClose) o.callbacks.onClose(false); },
-      showRewardedVideo: function(o){
-        if(!o||!o.callbacks) return;
-        if(o.callbacks.onOpen)     o.callbacks.onOpen();
-        if(o.callbacks.onRewarded) o.callbacks.onRewarded();
-        if(o.callbacks.onClose)    o.callbacks.onClose();
-      },
-      showBannerAdv:function(){},hideBannerAdv:function(){},
-      getBannerAdvStatus:function(){ return Promise.resolve({stickyAdvIsShowing:false}); }
-    },
-    auth:{ openAuthDialog:function(){ return Promise.resolve(); } },
-    feedback:{
-      canReview:function(){ return Promise.resolve({value:false,reason:''}); },
-      requestReview:function(){ return Promise.resolve({feedbackSent:false}); }
-    },
-    shortcut:{
-      canShowPrompt:function(){ return Promise.resolve({canShow:false}); },
-      showPrompt:function(){ return Promise.resolve({outcome:'rejected'}); }
-    },
-    getPayments:function(){ return Promise.reject('no payments'); },
-    getPlayer:function(){ return Promise.resolve({
-      isAuthorized:function(){return false;},getMode:function(){return 'lite';},
-      getName:function(){return '';},getUniqueID:function(){return '0';},
-      getPhoto:function(){return '';},getPayingStatus:function(){return 'unknown';},
-      setData:function(){return Promise.resolve();},getData:function(){return Promise.resolve({});},
-      getStats:function(){return Promise.resolve({});},setStats:function(){return Promise.resolve();}
-    });},
-    getFlags:function(){ return Promise.resolve({}); },
-    serverTime:function(){ return Promise.resolve(Date.now()); },
-    on:function(){},
-    features:{
-      LoadingAPI:{ready:function(){}},
-      GameplayAPI:{start:function(){},stop:function(){}},
-      GamesAPI:{getAllGames:function(){ return Promise.resolve({games:[],developerURL:''}); }}
-    }
-  };
-  return Promise.resolve(sdk);
-}};
-</script>
-<script>
-(function(){ var s=document.createElement('script'); s.src='/sdk.js';
-  s.onerror=function(){console.warn('[Stub] sdk.js yuklenemedi');}; document.head.appendChild(s); })();
-</script>
-
-<script>
-var CDN        = "https://cdn.jsdelivr.net/gh/createzalma6z/seyya774@8b855df/Build";
-var SA_CDN     = "https://cdn.jsdelivr.net/gh/createzalma6z/seyya774@main/StreamingAssets";
-var BUNDLE_FILE= "aa/WebGL/maps_scenes_all_e9d2bb4a3c51b37856f2c025ca984631.bundle";
-var BUNDLE_PARTS= 6;   /* 48.2MB / 8MB = 7 part */
-var _bundleBlobUrl = null;
-
-var DATA_PARTS = 7;
-var WASM_PARTS = 5;
-
-var DATA_FILE = "6c509374483629809032989e00d92b66";
-var WASM_FILE = "c899a09c58c9ae2b664cc63f354da807";
-var LOADER    = "f4a132285f3b5aeda3bf8f66bb4522ed";
-var FRAMEWORK = "b300d4dc247078e48f3f810442a7133b.framework.js";
-
-var buildUrl = CDN;
-var config = {
-  dataUrl:            null,
-  frameworkUrl:       buildUrl + "/" + FRAMEWORK,
-  codeUrl:            null,
-  streamingAssetsUrl: SA_CDN,
-  companyName:        "new",
-  productName:        "new",
-  productVersion:     "1"
-};
-
-var container        = document.querySelector("#unity-container");
-var canvas           = document.querySelector("#unity-canvas");
-var loadingCover     = document.querySelector("#loading-cover");
-var progressBarEmpty = document.querySelector("#unity-progress-bar-empty");
-var progressBarFull  = document.querySelector("#unity-progress-bar-full");
-var spinner          = document.querySelector('.spinner');
-
-if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))
-  container.className = "unity-mobile";
-
-loadingCover.style.display = "";
-
-var NO_DATA = 'no data';
-var StartUnityInstance;
-var ygGameInstance = null;
-var ysdk = null;
-var initYSDK = false;
-var initGame = false;
-var syncInit = false;
-var isVisibility = true;
-var isPausedGame = false;
-var nowFullAdOpen = false;
-var player = null;
-var playerData = NO_DATA;
-var cloudSaves = NO_DATA;
-var statsSaves = NO_DATA;
-var reviewData = 'false';
-var gameLabelData = 'false';
-var paymentsData = NO_DATA;
-var payments = null;
-var environmentData = NO_DATA;
-var flasgsData = NO_DATA;
-
-document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-document.addEventListener('visibilitychange', function(){ SetVisibility(!document.hidden); });
-window.addEventListener('blur',  function(){ SetVisibility(false); });
-window.addEventListener('focus', function(){ SetVisibility(true); });
-window.addEventListener('pointerdown', function(){ FocusGame(); SetVisibility(true); });
-
-var oRPL = Element.prototype.requestPointerLock;
-Element.prototype.requestPointerLock = async function() {
-  var args = Array.from(arguments);
-  try { (args[0]=args[0]||{}).unadjustedMovement=true; await oRPL.apply(this,args); } catch(e){}
-};
-
-function InstallBlurFocusBlocker() {
-  if (!('onblur' in document)||window.blurFocusHandlersInstalled) return;
-  window.addEventListener('blur', function(){
-    var btn=document.createElement('button');
-    Object.assign(btn.style,{position:'fixed',top:'0',left:'0',width:'100%',height:'100%',
-      zIndex:'9999',backgroundColor:'rgba(0,0,0,0)',border:'none',cursor:'default'});
-    document.body.appendChild(btn);
-    window.addEventListener('focus', function rem(){
-      btn.parentNode&&btn.parentNode.removeChild(btn);
-      window.removeEventListener('focus',rem);
-    });
-  });
-  window.blurFocusHandlersInstalled=true;
-}
-
-function FocusGame(){ if(!isPausedGame) canvas.focus(); }
-function SetVisibility(v){
-  if(ysdk!==null&&initGame===true&&isVisibility!==v){
-    isVisibility=v; YG2Instance('SetFocusWindowGame',v?'true':'false');
-  }
-}
-function PauseCallback(){  isPausedGame=true;  YG2Instance('SetPauseGame','true');  }
-function ResumeCallback(){ isPausedGame=false; YG2Instance('SetPauseGame','false'); }
-
-/* ── PART INDIRME ─────────────────────────────────────────── */
-async function fetchParts(baseUrl, partCount) {
-  // Descarga paralela limitada: evita esperar a cada fragmento por separado
-  // y reduce el riesgo de saturar el CDN con demasiadas conexiones.
-  var parts = new Array(partCount);
-  var next = 0;
-  var workers = Math.min(4, partCount);
-  async function worker() {
-    while (true) {
-      var i = next++;
-      if (i >= partCount) return;
-      var url = baseUrl + '.part' + i;
-      var lastError;
-      for (var attempt = 0; attempt < 3; attempt++) {
-        try {
-          var response = await fetch(url, { cache: 'force-cache' });
-          if (!response.ok) throw new Error('part' + i + ': HTTP ' + response.status);
-          parts[i] = new Uint8Array(await response.arrayBuffer());
-          lastError = null;
-          break;
-        } catch (error) {
-          lastError = error;
-          if (attempt < 2) await new Promise(function(resolve) {
-            setTimeout(resolve, 400 * (attempt + 1));
-          });
-        }
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover&quot;&gt;
+    &lt;meta name=&quot;theme-color&quot; content=&quot;#101d2f&quot;&gt;
+    
+    &lt;style&gt;
+      :root { background: #0a1730; color: #f3f7ff; color-scheme: dark; }
+      body { visibility: hidden; }
+      #error:not(.hidden) { visibility: visible; }
+    &lt;/style&gt;
+    &lt;meta name=&quot;apple-mobile-web-app-capable&quot; content=&quot;yes&quot;&gt;
+    &lt;meta name=&quot;apple-mobile-web-app-status-bar-style&quot; content=&quot;black-translucent&quot;&gt;
+    &lt;meta name=&quot;apple-mobile-web-app-title&quot; content=&quot;nitro.car&quot;&gt;
+    &lt;meta name=&quot;mobile-web-app-capable&quot; content=&quot;yes&quot;&gt;
+    &lt;meta name=&quot;google-adsense-account&quot; content=&quot;ca-pub-9272968315602800&quot;&gt;
+    
+    &lt;script async=&quot;&quot; src=&quot;https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9272968315602800&quot; crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;
+    
+    &lt;link rel=&quot;manifest&quot; href=&quot;./manifest.webmanifest&quot; crossorigin=&quot;use-credentials&quot;&gt;
+    &lt;title&gt;nitro.car - Free Online Car Soccer Game | Play Now&lt;/title&gt;
+    &lt;meta name=&quot;description&quot; content=&quot;Free rocket car soccer game in your browser! Play car football online with 100,000+ players a day: 1v1 to 4v4, 2 player with friends or bots. No download.&quot;&gt;
+    &lt;link rel=&quot;canonical&quot; href=&quot;https://nitro.car/&quot;&gt;
+    
+    &lt;meta name=&quot;copyright&quot; content=&quot;(c) 2026 Thinking Games Inc. All rights reserved. Proprietary; not licensed for copying, extraction or reuse. https://nitro.car/terms&quot;&gt;
+    &lt;meta name=&quot;robots&quot; content=&quot;noai, noimageai&quot;&gt;
+    &lt;link rel=&quot;terms-of-service&quot; href=&quot;https://nitro.car/terms&quot;&gt;
+    
+    &lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+    &lt;meta property=&quot;og:site_name&quot; content=&quot;nitro.car&quot;&gt;
+    &lt;meta property=&quot;og:url&quot; content=&quot;https://nitro.car/&quot;&gt;
+    &lt;meta property=&quot;og:title&quot; content=&quot;nitro.car - Free Online Car Soccer Game | Play Now&quot;&gt;
+    &lt;meta property=&quot;og:description&quot; content=&quot;Free rocket car soccer game in your browser! Play car football online with 100,000+ players a day: 1v1 to 4v4, 2 player with friends or bots. No download.&quot;&gt;
+    &lt;meta property=&quot;og:image&quot; content=&quot;https://nitro.car/og-image.jpg?v=3&quot;&gt;
+    &lt;meta property=&quot;og:image:secure_url&quot; content=&quot;https://nitro.car/og-image.jpg?v=3&quot;&gt;
+    &lt;meta property=&quot;og:image:type&quot; content=&quot;image/jpeg&quot;&gt;
+    &lt;meta property=&quot;og:image:width&quot; content=&quot;1200&quot;&gt;
+    &lt;meta property=&quot;og:image:height&quot; content=&quot;630&quot;&gt;
+    &lt;meta property=&quot;og:image:alt&quot; content=&quot;A red car and a cyan car boosting through the air toward the ball in a sunny stadium, with the nitro.car logo&quot;&gt;
+    &lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;
+    &lt;meta name=&quot;twitter:title&quot; content=&quot;nitro.car - Free Online Car Soccer Game | Play Now&quot;&gt;
+    &lt;meta name=&quot;twitter:description&quot; content=&quot;Free rocket car soccer game in your browser! Play car football online with 100,000+ players a day: 1v1 to 4v4, 2 player with friends or bots. No download.&quot;&gt;
+    &lt;meta name=&quot;twitter:image&quot; content=&quot;https://nitro.car/og-image.jpg?v=3&quot;&gt;
+    
+    &lt;script type=&quot;application/ld+json&quot;&gt;
+      {
+        &quot;@context&quot;: &quot;https://schema.org&quot;,
+        &quot;@graph&quot;: [
+          {
+            &quot;@type&quot;: &quot;WebSite&quot;,
+            &quot;name&quot;: &quot;nitro.car&quot;,
+            &quot;alternateName&quot;: [&quot;Nitro Car&quot;, &quot;nitrocar&quot;],
+            &quot;url&quot;: &quot;https://nitro.car/&quot;
+          },
+          {
+            &quot;@type&quot;: &quot;VideoGame&quot;,
+            &quot;name&quot;: &quot;nitro.car&quot;,
+            &quot;alternateName&quot;: [&quot;Nitro Car&quot;, &quot;nitrocar&quot;],
+            &quot;url&quot;: &quot;https://nitro.car/&quot;,
+            &quot;description&quot;: &quot;Free rocket car soccer game in your browser! Play car football online with 100,000+ players a day: 1v1 to 4v4, 2 player with friends or bots. No download.&quot;,
+            &quot;image&quot;: &quot;https://nitro.car/og-image.jpg?v=3&quot;,
+            &quot;genre&quot;: [&quot;Sports&quot;, &quot;Soccer&quot;, &quot;Racing&quot;, &quot;Multiplayer&quot;],
+            &quot;gamePlatform&quot;: [&quot;Web browser&quot;, &quot;PC&quot;, &quot;Mobile&quot;],
+            &quot;applicationCategory&quot;: &quot;Game&quot;,
+            &quot;operatingSystem&quot;: &quot;Windows, macOS, ChromeOS, Linux, Android, iOS&quot;,
+            &quot;playMode&quot;: [&quot;SinglePlayer&quot;, &quot;MultiPlayer&quot;],
+            &quot;numberOfPlayers&quot;: { &quot;@type&quot;: &quot;QuantitativeValue&quot;, &quot;minValue&quot;: 1, &quot;maxValue&quot;: 8 },
+            &quot;inLanguage&quot;: &quot;en&quot;,
+            &quot;isAccessibleForFree&quot;: true,
+            &quot;offers&quot;: { &quot;@type&quot;: &quot;Offer&quot;, &quot;price&quot;: &quot;0&quot;, &quot;priceCurrency&quot;: &quot;USD&quot; },
+            &quot;sameAs&quot;: [&quot;https://discord.gg/nitrocar&quot;]
+          }
+        ]
       }
-      if (lastError) throw lastError;
+    &lt;/script&gt;
+    &lt;link rel=&quot;icon&quot; href=&quot;./favicon.ico&quot; sizes=&quot;16x16 32x32 48x48&quot;&gt;
+    &lt;link rel=&quot;icon&quot; type=&quot;image/png&quot; sizes=&quot;16x16&quot; href=&quot;./favicon-16.png&quot;&gt;
+    &lt;link rel=&quot;icon&quot; type=&quot;image/png&quot; sizes=&quot;32x32&quot; href=&quot;./favicon-32.png&quot;&gt;
+    &lt;link rel=&quot;icon&quot; type=&quot;image/png&quot; sizes=&quot;48x48&quot; href=&quot;./favicon-48.png&quot;&gt;
+    &lt;link rel=&quot;apple-touch-icon&quot; href=&quot;./apple-touch-icon.png&quot;&gt;
+    &lt;script type=&quot;module&quot; src=&quot;./assets/B1C7qrZl.js&quot; integrity=&quot;sha384-7K8EkEB4KfjDHliXCw4A+PRIkR3m67zvdSY3NqRSrOUHeWxeOIAGYZG2QeUjbrmy&quot; crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;modulepreload&quot; href=&quot;./assets/DHYxZjz1.js&quot; integrity=&quot;sha384-PAvk7O/QTjpjAI8fvCMEqPDoqfd0Z9+RZpfNPqJH8oTAp9xsZdcVN3IenkMF7ZLD&quot; crossorigin=&quot;anonymous&quot;&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;./assets/I8O87EPM.css&quot; integrity=&quot;sha384-94cArzD03v67LFx/u+ZdHXb9gde2ShBRldur+7HveSemJW2ZtiRZdIGI8P3GTTJV&quot; crossorigin=&quot;anonymous&quot;&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+  &lt;div id=&quot;hk&quot; aria-label=&quot;Match players&quot; hidden=&quot;&quot;&gt;&lt;/div&gt;
+    &lt;canvas id=&quot;game&quot; aria-label=&quot;nitro.car 3D arena&quot; tabindex=&quot;0&quot;&gt;&lt;/canvas&gt;
+    &lt;canvas id=&quot;zj&quot; hidden=&quot;&quot; aria-hidden=&quot;true&quot;&gt;&lt;/canvas&gt;
+    &lt;div class=&quot;vignette&quot;&gt;&lt;/div&gt;
+    
+    &lt;div id=&quot;hp&quot; class=&quot;hp&quot; aria-hidden=&quot;true&quot; hidden=&quot;&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;showcase-flare&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+    &lt;div id=&quot;loading&quot; class=&quot;loading&quot;&gt;
+      &lt;h1 class=&quot;nitro-logo&quot;&gt;nitro&lt;strong&gt;.car&lt;/strong&gt;&lt;/h1&gt;
+      &lt;div class=&quot;load-track&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
+      &lt;p id=&quot;load-status&quot;&gt;Starting the engine…&lt;/p&gt;
+    &lt;/div&gt;
+    
+    &lt;div id=&quot;rotate-prompt&quot; class=&quot;rotate-prompt&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;bo&quot; hidden=&quot;&quot;&gt;
+      &lt;svg class=&quot;ao&quot; viewBox=&quot;0 0 140 108&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;
+        &lt;rect x=&quot;8&quot; y=&quot;6&quot; width=&quot;50&quot; height=&quot;92&quot; rx=&quot;11&quot;&gt;&lt;/rect&gt;
+        &lt;path d=&quot;M27 16h12M28 88h10&quot;&gt;&lt;/path&gt;
+        &lt;path d=&quot;M58 54h56a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H58&quot;&gt;&lt;/path&gt;
+        &lt;path d=&quot;M117 68v16&quot;&gt;&lt;/path&gt;
+        &lt;path d=&quot;M68 18q30-8 40 22&quot;&gt;&lt;/path&gt;
+        &lt;path d=&quot;M99 35l9 7 5-11&quot;&gt;&lt;/path&gt;
+      &lt;/svg&gt;
+      &lt;h2 id=&quot;bo&quot;&gt;Rotate to landscape&lt;/h2&gt;
+      &lt;button id=&quot;zn&quot; type=&quot;button&quot; data-ua=&quot;rotate-prompt.continue&quot; data-rotate-continue=&quot;&quot;&gt;Continue&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;error&quot; class=&quot;modal hidden&quot;&gt;
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;span id=&quot;error-kind&quot; class=&quot;eyebrow&quot;&gt;CONNECTION ERROR&lt;/span&gt;
+        &lt;h2 id=&quot;error-title&quot;&gt;UNABLE TO START&lt;/h2&gt;
+        &lt;p id=&quot;error-message&quot;&gt;&lt;/p&gt;
+        &lt;button data-ua=&quot;error.reload&quot; onclick=&quot;location.reload()&quot;&gt;RELOAD GAME&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;div id=&quot;graphics-lost&quot; class=&quot;modal graphics-lost hidden&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;zg&quot; aria-describedby=&quot;wg&quot;&gt;
+      &lt;div id=&quot;xg&quot; class=&quot;panel hidden&quot;&gt;
+        &lt;span class=&quot;eyebrow&quot;&gt;GRAPHICS&lt;/span&gt;
+        &lt;h2 id=&quot;zg&quot;&gt;GRAPHICS STOPPED&lt;/h2&gt;
+        &lt;p id=&quot;wg&quot;&gt;The browser stopped the game's graphics. Close this tab, wait about 2 minutes, then open the game again. If it keeps happening, restart the browser.&lt;/p&gt;
+        &lt;button data-ua=&quot;graphics-lost.reload&quot; id=&quot;yg&quot; class=&quot;primary&quot; type=&quot;button&quot;&gt;RELOAD GAME&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;header class=&quot;topline&quot;&gt;
+      &lt;a data-ua=&quot;top.home&quot; class=&quot;wordmark nitro-logo&quot; href=&quot;#&quot; id=&quot;lh&quot; aria-label=&quot;nitro.car menu&quot;&gt;nitro&lt;strong&gt;.car&lt;/strong&gt;&lt;/a&gt;
+      &lt;div class=&quot;xp&quot;&gt;
+        &lt;button data-ua=&quot;top.mute&quot; data-ua-value=&quot;on&quot; id=&quot;qp&quot; class=&quot;nh&quot; title=&quot;Mute (M)&quot; aria-label=&quot;Mute sound&quot;&gt;♪&lt;/button&gt;
+        &lt;button data-ua=&quot;top.help&quot; id=&quot;bh&quot; class=&quot;nh&quot; title=&quot;Controls (H)&quot; aria-label=&quot;Show controls&quot;&gt;?&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/header&gt;
+    &lt;main id=&quot;menu&quot; class=&quot;menu matchday hidden&quot; data-panel=&quot;&quot;&gt;
+      &lt;button data-ua=&quot;main.settings&quot; id=&quot;lobby-settings&quot; class=&quot;lobby-settings&quot; aria-label=&quot;Settings&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;
+          &lt;path d=&quot;M10 2h4l.6 2.4 1.2.5 2.1-1.3 2.8 2.8-1.3 2.1.5 1.2L22 10v4l-2.4.6-.5 1.2 1.3 2.1-2.8 2.8-2.1-1.3-1.2.5L14 22h-4l-.6-2.4-1.2-.5-2.1 1.3-2.8-2.8 1.3-2.1-.5-1.2L2 14v-4l2.4-.6.5-1.2-1.3-2.1 2.8-2.8 2.1 1.3 1.2-.5Z&quot;&gt;&lt;/path&gt;
+          &lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;3.5&quot;&gt;&lt;/circle&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;button data-ua=&quot;main.fullscreen&quot; id=&quot;lobby-fullscreen&quot; class=&quot;lobby-settings&quot; aria-label=&quot;Enter fullscreen&quot; title=&quot;Enter fullscreen&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;
+          &lt;path d=&quot;M9 3H3v6M15 3h6v6M21 15v6h-6M9 21H3v-6&quot;&gt;&lt;/path&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;button data-ua=&quot;main.discord&quot; id=&quot;jj&quot; class=&quot;lobby-settings&quot; aria-label=&quot;Join our Discord (opens in a new tab)&quot; title=&quot;Join our Discord&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;
+          &lt;path d=&quot;M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z&quot;&gt;&lt;/path&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;button data-ua=&quot;main.controller&quot; id=&quot;lobby-controller&quot; class=&quot;lobby-settings&quot; aria-label=&quot;Connect a controller&quot; title=&quot;Connect a controller&quot;&gt;
+        &lt;img alt=&quot;&quot; draggable=&quot;false&quot;&gt;
+        &lt;span class=&quot;lobby-controller-label&quot; aria-hidden=&quot;true&quot;&gt;&lt;span&gt;CONNECT A&lt;/span&gt; &lt;span&gt;CONTROLLER&lt;/span&gt;&lt;/span&gt;
+        &lt;span class=&quot;lobby-controller-dot&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
+      &lt;/button&gt;
+      
+      &lt;button type=&quot;button&quot; data-ua=&quot;main.install&quot; id=&quot;lobby-install&quot; class=&quot;lobby-settings&quot; aria-label=&quot;Install the game&quot; aria-haspopup=&quot;dialog&quot; aria-controls=&quot;qh&quot; hidden=&quot;&quot;&gt;
+        &lt;img alt=&quot;&quot; draggable=&quot;false&quot;&gt;
+        &lt;span class=&quot;lobby-install-label&quot; aria-hidden=&quot;true&quot;&gt;INSTALL&lt;/span&gt;
+      &lt;/button&gt;
+      &lt;p id=&quot;lobby-online&quot; class=&quot;lobby-online&quot; hidden=&quot;&quot;&gt;&lt;span class=&quot;lobby-online-dot&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;span id=&quot;qj&quot;&gt;&lt;/span&gt;&lt;span id=&quot;rj&quot;&gt;&lt;/span&gt;&lt;/p&gt;
+      &lt;div id=&quot;lobby-players&quot; aria-label=&quot;Your party&quot;&gt;
+        &lt;div id=&quot;ak&quot; class=&quot;lobby-nameplate local&quot; data-slot=&quot;0&quot;&gt;
+          &lt;strong id=&quot;bk&quot;&gt;Player&lt;/strong&gt;
+          &lt;input data-ua=&quot;main.name&quot; id=&quot;player-name&quot; hidden=&quot;&quot; inputmode=&quot;none&quot; maxlength=&quot;24&quot; autocomplete=&quot;nickname&quot; placeholder=&quot;Player&quot; aria-label=&quot;Player name&quot; spellcheck=&quot;false&quot;&gt;
+          &lt;button data-ua=&quot;main.name-edit&quot; id=&quot;mm&quot; type=&quot;button&quot; class=&quot;mm&quot; aria-label=&quot;Edit player name&quot; title=&quot;Edit name&quot;&gt;
+            &lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;&lt;path d=&quot;M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z&quot;&gt;&lt;/path&gt;&lt;path d=&quot;m13.5 6.5 4 4&quot;&gt;&lt;/path&gt;&lt;/svg&gt;
+          &lt;/button&gt;
+          &lt;span class=&quot;ql&quot; aria-label=&quot;Party leader&quot; hidden=&quot;&quot;&gt;♛&lt;/span&gt;
+          &lt;p id=&quot;nm&quot; class=&quot;nm&quot; role=&quot;alert&quot; hidden=&quot;&quot;&gt;&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;nav id=&quot;pj&quot; aria-label=&quot;Main menu&quot;&gt;
+        
+        &lt;div id=&quot;cj&quot; class=&quot;lobby-blox-party&quot; hidden=&quot;&quot;&gt;
+          &lt;button data-ua=&quot;main.blox-party&quot; id=&quot;lobby-blox-party&quot; type=&quot;button&quot; aria-label=&quot;Play blox.party (opens in a new tab)&quot; title=&quot;Play blox.party&quot;&gt;
+            &lt;img alt=&quot;&quot; draggable=&quot;false&quot; decoding=&quot;async&quot;&gt;
+            &lt;span class=&quot;lobby-blox-party-label&quot; aria-hidden=&quot;true&quot;&gt;Play blox.party&lt;/span&gt;
+          &lt;/button&gt;
+        &lt;/div&gt;
+        &lt;button data-ua=&quot;main.customize&quot; id=&quot;rf&quot; class=&quot;lobby-action&quot; data-open=&quot;garage&quot;&gt;
+          &lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;&lt;path d=&quot;M21.2 3.2 17 7.4l-3-3L18.2.2a7 7 0 0 0-8.6 8.6L1.2 17.2a3.4 3.4 0 0 0 4.8 4.8l8.4-8.4a7 7 0 0 0 6.8-10.4ZM3.6 20.2a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;
+          CUSTOMIZE
+        &lt;/button&gt;
+        &lt;div id=&quot;uj&quot;&gt;
+        &lt;div id=&quot;tj&quot; aria-label=&quot;Party&quot;&gt;
+          &lt;h2 class=&quot;wj&quot;&gt;&lt;svg class=&quot;xj&quot; viewBox=&quot;0 0 36 36&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;&lt;defs&gt;&lt;clipPath id=&quot;party-hat-clip&quot;&gt;&lt;path d=&quot;M2.7 4.7 6.6 16.8 14.7 8.6Z&quot;&gt;&lt;/path&gt;&lt;/clipPath&gt;&lt;clipPath id=&quot;party-horn-clip&quot;&gt;&lt;path d=&quot;m18.6 25.2 10.6 2.2-.6 3.2-10.5-2.6Z&quot;&gt;&lt;/path&gt;&lt;/clipPath&gt;&lt;/defs&gt;&lt;circle cx=&quot;19&quot; cy=&quot;21&quot; r=&quot;13&quot; fill=&quot;#fff&quot;&gt;&lt;/circle&gt;&lt;path d=&quot;M12.6 19.6q2.1-2.8 4.2 0M21.4 19.6q2.1-2.8 4.2 0&quot; fill=&quot;none&quot; stroke=&quot;#071723&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot;&gt;&lt;/path&gt;&lt;path d=&quot;M2.7 4.7 6.6 16.8 14.7 8.6Z&quot; fill=&quot;#ff6b3d&quot;&gt;&lt;/path&gt;&lt;path clip-path=&quot;url(#party-hat-clip)&quot; d=&quot;M-2 10 12-4M0 14 16-2M3 17 19 1M6 20 22 4&quot; stroke=&quot;#ffe14d&quot; stroke-width=&quot;1.7&quot;&gt;&lt;/path&gt;&lt;circle cx=&quot;2.9&quot; cy=&quot;4.6&quot; r=&quot;2.3&quot; fill=&quot;#3ddc84&quot;&gt;&lt;/circle&gt;&lt;path d=&quot;m18.6 25.2 10.6 2.2-.6 3.2-10.5-2.6Z&quot; fill=&quot;#ff4d8d&quot;&gt;&lt;/path&gt;&lt;path clip-path=&quot;url(#party-horn-clip)&quot; d=&quot;M21 23v10M24.5 23v10M28 23v10&quot; stroke=&quot;#3ddc84&quot; stroke-width=&quot;1.6&quot;&gt;&lt;/path&gt;&lt;path d=&quot;M29 29q4.2.8 3.4-2.6-.8-2.2-3.1-.6&quot; fill=&quot;none&quot; stroke=&quot;#ff4d8d&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot;&gt;&lt;/path&gt;&lt;circle cx=&quot;18.6&quot; cy=&quot;26.6&quot; r=&quot;1.4&quot; fill=&quot;#071723&quot;&gt;&lt;/circle&gt;&lt;rect x=&quot;25.9&quot; y=&quot;2&quot; width=&quot;2.2&quot; height=&quot;4&quot; rx=&quot;.6&quot; fill=&quot;#ff4d8d&quot; transform=&quot;rotate(30 27 4)&quot;&gt;&lt;/rect&gt;&lt;circle cx=&quot;33&quot; cy=&quot;11&quot; r=&quot;1.3&quot; fill=&quot;#3fa9ff&quot;&gt;&lt;/circle&gt;&lt;circle cx=&quot;31&quot; cy=&quot;3.5&quot; r=&quot;1.3&quot; fill=&quot;#3ddc84&quot;&gt;&lt;/circle&gt;&lt;rect x=&quot;1.9&quot; y=&quot;27&quot; width=&quot;2.2&quot; height=&quot;4&quot; rx=&quot;.6&quot; fill=&quot;#ffd23f&quot; transform=&quot;rotate(-25 3 29)&quot;&gt;&lt;/rect&gt;&lt;rect x=&quot;32.9&quot; y=&quot;16&quot; width=&quot;2.2&quot; height=&quot;4&quot; rx=&quot;.6&quot; fill=&quot;#ff6b3d&quot; transform=&quot;rotate(60 34 18)&quot;&gt;&lt;/rect&gt;&lt;/svg&gt;PARTY&lt;/h2&gt;
+          &lt;div class=&quot;mj&quot;&gt;
+            &lt;div class=&quot;gj&quot;&gt;
+              &lt;input data-ua=&quot;main.party-code&quot; id=&quot;lobby-party-code&quot; type=&quot;text&quot; inputmode=&quot;none&quot; aria-label=&quot;Party code or invite link&quot; placeholder=&quot;# PARTY CODE&quot; autocomplete=&quot;off&quot; autocorrect=&quot;off&quot; autocapitalize=&quot;off&quot; spellcheck=&quot;false&quot; data-1p-ignore=&quot;&quot; data-lpignore=&quot;true&quot; data-bwignore=&quot;&quot; data-form-type=&quot;other&quot;&gt;
+            &lt;/div&gt;
+            &lt;span id=&quot;lobby-code-copied&quot; class=&quot;ij&quot; role=&quot;status&quot; hidden=&quot;&quot;&gt;copied!&lt;/span&gt;
+            &lt;button data-ua=&quot;main.join&quot; id=&quot;lj&quot; class=&quot;lobby-action&quot;&gt;JOIN&lt;/button&gt;
+            &lt;button data-ua=&quot;main.invite&quot; id=&quot;kj&quot; class=&quot;lobby-action&quot; hidden=&quot;&quot;&gt;INVITE&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;hr class=&quot;vj&quot;&gt;
+          &lt;button data-ua=&quot;main.create-party&quot; id=&quot;party-button&quot; class=&quot;lobby-action&quot;&gt;CREATE PARTY&lt;/button&gt;
+          &lt;button data-ua=&quot;main.leave-party&quot; id=&quot;nj&quot; class=&quot;lobby-action&quot; hidden=&quot;&quot;&gt;LEAVE PARTY&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;yj&quot;&gt;
+          &lt;div id=&quot;oj&quot; aria-label=&quot;Choose a mode&quot;&gt;
+            &lt;button data-ua=&quot;main.online&quot; data-ua-value=&quot;1v1&quot; class=&quot;bb&quot; data-lobby-size=&quot;1&quot; aria-label=&quot;Online 1v1&quot;&gt;&lt;span class=&quot;uk&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong&gt;1v1&lt;span class=&quot;wk&quot; data-mode-live=&quot;1v1&quot; aria-hidden=&quot;true&quot; hidden=&quot;&quot;&gt;&lt;/span&gt;&lt;/strong&gt;&lt;/button&gt;
+            &lt;button data-ua=&quot;main.online&quot; data-ua-value=&quot;2v2&quot; class=&quot;bb&quot; data-lobby-size=&quot;2&quot; aria-label=&quot;Online 2v2&quot;&gt;&lt;span class=&quot;uk&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong&gt;2v2&lt;span class=&quot;wk&quot; data-mode-live=&quot;2v2&quot; aria-hidden=&quot;true&quot; hidden=&quot;&quot;&gt;&lt;/span&gt;&lt;/strong&gt;&lt;/button&gt;
+            &lt;button data-ua=&quot;main.online&quot; data-ua-value=&quot;3v3&quot; class=&quot;bb&quot; data-lobby-size=&quot;3&quot; hidden=&quot;&quot;&gt;&lt;span class=&quot;uk&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong&gt;3v3&lt;span class=&quot;wk&quot; data-mode-live=&quot;3v3&quot; aria-hidden=&quot;true&quot; hidden=&quot;&quot;&gt;&lt;/span&gt;&lt;/strong&gt;&lt;/button&gt;
+            &lt;button data-ua=&quot;main.bots&quot; class=&quot;bb&quot; id=&quot;lobby-bots&quot; data-solo-mode=&quot;&quot;&gt;&lt;span class=&quot;uk&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong&gt;BOTS MATCH&lt;span class=&quot;wk&quot; data-mode-live=&quot;bots&quot; aria-hidden=&quot;true&quot; hidden=&quot;&quot;&gt;&lt;/span&gt;&lt;/strong&gt;&lt;/button&gt;
+            &lt;button data-ua=&quot;main.training&quot; data-ua-value=&quot;freeplay&quot; class=&quot;bb&quot; data-training=&quot;freeplay&quot; data-solo-mode=&quot;&quot;&gt;&lt;span class=&quot;uk&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong&gt;FREE PLAY&lt;span class=&quot;wk&quot; data-mode-live=&quot;freeplay&quot; aria-hidden=&quot;true&quot; hidden=&quot;&quot;&gt;&lt;/span&gt;&lt;/strong&gt;&lt;/button&gt;
+            &lt;button data-ua=&quot;main.training&quot; data-ua-value=&quot;shooter&quot; class=&quot;bb&quot; data-training=&quot;shooter&quot; data-solo-mode=&quot;&quot;&gt;&lt;span class=&quot;uk&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong&gt;&lt;span&gt;SHOOTER&lt;/span&gt;&lt;span class=&quot;xk&quot; data-mode-rating=&quot;shooter&quot; hidden=&quot;&quot;&gt;&lt;small&gt;RATING&lt;/small&gt;&lt;b&gt;&lt;/b&gt;&lt;/span&gt;&lt;span class=&quot;wk&quot; data-mode-live=&quot;shooter&quot; aria-hidden=&quot;true&quot; hidden=&quot;&quot;&gt;&lt;/span&gt;&lt;/strong&gt;&lt;/button&gt;
+            &lt;button data-ua=&quot;main.training&quot; data-ua-value=&quot;goalkeeper&quot; class=&quot;bb&quot; data-training=&quot;goalkeeper&quot; data-solo-mode=&quot;&quot;&gt;&lt;span class=&quot;uk&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong&gt;&lt;span&gt;GOALKEEPER&lt;/span&gt;&lt;span class=&quot;xk&quot; data-mode-rating=&quot;goalkeeper&quot; hidden=&quot;&quot;&gt;&lt;small&gt;RATING&lt;/small&gt;&lt;b&gt;&lt;/b&gt;&lt;/span&gt;&lt;span class=&quot;wk&quot; data-mode-live=&quot;goalkeeper&quot; aria-hidden=&quot;true&quot; hidden=&quot;&quot;&gt;&lt;/span&gt;&lt;/strong&gt;&lt;/button&gt;
+            &lt;button data-ua=&quot;main.private&quot; id=&quot;lobby-special-mode&quot; class=&quot;bb&quot; data-open=&quot;private-match&quot; hidden=&quot;&quot;&gt;&lt;span class=&quot;uk&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong&gt;PRIVATE PARTY&lt;span class=&quot;wk&quot; data-mode-live=&quot;private&quot; aria-hidden=&quot;true&quot; hidden=&quot;&quot;&gt;&lt;/span&gt;&lt;/strong&gt;&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div id=&quot;qc&quot; hidden=&quot;&quot;&gt;
+            &lt;label for=&quot;bot-difficulty&quot;&gt;BOTS DIFFICULTY&lt;/label&gt;
+            &lt;select data-ua=&quot;bots.difficulty&quot; id=&quot;bot-difficulty&quot;&gt;&lt;option value=&quot;original&quot;&gt;HARD&lt;/option&gt;&lt;option value=&quot;easy&quot;&gt;MEDIUM&lt;/option&gt;&lt;option value=&quot;low&quot;&gt;EASY&lt;/option&gt;&lt;option value=&quot;rookie&quot; selected=&quot;&quot;&gt;ROOKIE&lt;/option&gt;&lt;/select&gt;
+            &lt;p id=&quot;nc&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+          &lt;/div&gt;
+          &lt;div id=&quot;dj&quot; hidden=&quot;&quot;&gt;&lt;button data-ua=&quot;bots.size&quot; data-ua-value=&quot;1v1&quot; class=&quot;bb&quot; data-bot-size=&quot;1&quot;&gt;&lt;span class=&quot;uk&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong&gt;1v1 BOTS&lt;/strong&gt;&lt;/button&gt;&lt;button data-ua=&quot;bots.size&quot; data-ua-value=&quot;2v2&quot; class=&quot;bb&quot; data-bot-size=&quot;2&quot;&gt;&lt;span class=&quot;uk&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong&gt;2v2 BOTS&lt;/strong&gt;&lt;/button&gt;&lt;button data-ua=&quot;bots.size&quot; data-ua-value=&quot;3v3&quot; class=&quot;bb&quot; data-bot-size=&quot;3&quot;&gt;&lt;span class=&quot;uk&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong&gt;3v3 BOTS&lt;/strong&gt;&lt;/button&gt;&lt;button data-ua=&quot;bots.size&quot; data-ua-value=&quot;4v4&quot; class=&quot;bb&quot; data-bot-size=&quot;4&quot;&gt;&lt;span class=&quot;uk&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong&gt;4v4 BOTS&lt;/strong&gt;&lt;/button&gt;&lt;/div&gt;
+          &lt;p id=&quot;online-status&quot; class=&quot;rk&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+          &lt;button data-ua=&quot;main.cancel-search&quot; id=&quot;fj&quot; class=&quot;kl&quot; hidden=&quot;&quot;&gt;CANCEL SEARCH&lt;/button&gt;
+          &lt;p id=&quot;online-blocked&quot; class=&quot;rk&quot; role=&quot;status&quot; hidden=&quot;&quot;&gt;&lt;/p&gt;
+          &lt;button data-ua=&quot;bots.back&quot; id=&quot;ej&quot; class=&quot;kl lobby-action&quot; hidden=&quot;&quot;&gt;BACK&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/nav&gt;
+      &lt;section id=&quot;private-match&quot; class=&quot;sj&quot; aria-labelledby=&quot;pm&quot; aria-hidden=&quot;true&quot; inert=&quot;&quot;&gt;
+        &lt;h2 id=&quot;pm&quot;&gt;PRIVATE PARTY&lt;/h2&gt;
+        &lt;div id=&quot;tm&quot; hidden=&quot;&quot; aria-label=&quot;Private party teams&quot;&gt;&lt;/div&gt;
+        &lt;p id=&quot;jm&quot; class=&quot;rk&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+        &lt;button data-ua=&quot;private.start&quot; id=&quot;start-match&quot; class=&quot;primary jl&quot;&gt;START MATCH&lt;/button&gt;
+        &lt;button data-ua=&quot;private.back&quot; class=&quot;kl lobby-action&quot; data-back=&quot;&quot;&gt;BACK&lt;/button&gt;
+        &lt;button data-ua=&quot;private.leave&quot; id=&quot;yf&quot; class=&quot;kl lobby-action&quot; hidden=&quot;&quot;&gt;LEAVE PARTY&lt;/button&gt;
+      &lt;/section&gt;
+      &lt;section id=&quot;garage&quot; class=&quot;sj&quot; aria-labelledby=&quot;tg&quot; aria-hidden=&quot;true&quot; inert=&quot;&quot;&gt;
+        &lt;h2 id=&quot;tg&quot;&gt;CUSTOMIZE&lt;/h2&gt;
+        &lt;div class=&quot;tk&quot; role=&quot;tablist&quot; aria-label=&quot;Customization&quot;&gt;
+          &lt;button data-ua=&quot;garage.tab&quot; data-ua-value=&quot;body&quot; id=&quot;body-tab&quot; role=&quot;tab&quot; aria-selected=&quot;true&quot; aria-controls=&quot;body-options&quot; data-garage-tab=&quot;body&quot;&gt;BODY&lt;/button&gt;
+          &lt;button data-ua=&quot;garage.tab&quot; data-ua-value=&quot;paint&quot; id=&quot;paint-tab&quot; role=&quot;tab&quot; aria-selected=&quot;false&quot; aria-controls=&quot;paint-options&quot; data-garage-tab=&quot;paint&quot;&gt;PAINT&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;body-options&quot; class=&quot;rp&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;body-tab&quot;&gt;
+                &lt;div class=&quot;rg qg&quot;&gt;
+                  &lt;button data-ua=&quot;garage.body&quot; data-ua-value=&quot;monkey&quot; class=&quot;hc&quot; data-car-body=&quot;monkey&quot; aria-pressed=&quot;true&quot;&gt;
+                    &lt;img alt=&quot;&quot; width=&quot;360&quot; height=&quot;220&quot;&gt;
+                    &lt;span&gt;MONKEY&lt;/span&gt;
+                  &lt;/button&gt;
+                  &lt;button data-ua=&quot;garage.body&quot; data-ua-value=&quot;magna&quot; class=&quot;hc&quot; data-car-body=&quot;magna&quot; aria-pressed=&quot;false&quot;&gt;
+                    &lt;img alt=&quot;&quot; width=&quot;360&quot; height=&quot;220&quot;&gt;
+                    &lt;span&gt;MAGNA&lt;/span&gt;
+                  &lt;/button&gt;
+                  &lt;button data-ua=&quot;garage.body&quot; data-ua-value=&quot;retro&quot; class=&quot;hc&quot; data-car-body=&quot;retro&quot; aria-pressed=&quot;false&quot;&gt;
+                    &lt;img alt=&quot;&quot; width=&quot;360&quot; height=&quot;220&quot;&gt;
+                    &lt;span&gt;RETRO&lt;/span&gt;
+                  &lt;/button&gt;
+                  &lt;button data-ua=&quot;garage.body&quot; data-ua-value=&quot;demon&quot; class=&quot;hc&quot; data-car-body=&quot;demon&quot; aria-pressed=&quot;false&quot;&gt;
+                    &lt;img alt=&quot;&quot; width=&quot;360&quot; height=&quot;220&quot;&gt;
+                    &lt;span&gt;DEMON&lt;/span&gt;
+                  &lt;/button&gt;
+                  &lt;button data-ua=&quot;garage.body&quot; data-ua-value=&quot;roadster&quot; class=&quot;hc&quot; data-car-body=&quot;roadster&quot; aria-pressed=&quot;false&quot;&gt;
+                    &lt;img alt=&quot;&quot; width=&quot;360&quot; height=&quot;220&quot;&gt;
+                    &lt;span&gt;ROADSTER&lt;/span&gt;
+                  &lt;/button&gt;
+                &lt;/div&gt;
+
+        &lt;/div&gt;
+        &lt;div id=&quot;paint-options&quot; class=&quot;rp&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;paint-tab&quot; hidden=&quot;&quot;&gt;
+          &lt;div class=&quot;hl&quot;&gt;
+            &lt;button data-ua=&quot;garage.paint&quot; data-ua-value=&quot;blue&quot; id=&quot;sf&quot; class=&quot;sg&quot; data-car-color=&quot;#4096e6&quot; style=&quot;--paint:#4096e6&quot; aria-pressed=&quot;false&quot;&gt;BLUE&lt;/button&gt;
+            &lt;button data-ua=&quot;garage.paint&quot; data-ua-value=&quot;red&quot; id=&quot;dn&quot; class=&quot;sg&quot; data-car-color=&quot;#ff403d&quot; style=&quot;--paint:#ff403d&quot; aria-pressed=&quot;true&quot;&gt;RED&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;button data-ua=&quot;garage.back&quot; class=&quot;kl lobby-action&quot; data-back=&quot;&quot;&gt;BACK&lt;/button&gt;
+      &lt;/section&gt;
+      
+      &lt;div data-ua-off=&quot;&quot; id=&quot;online&quot; hidden=&quot;&quot; inert=&quot;&quot;&gt;
+        &lt;h2 id=&quot;xc&quot;&gt;CONNECT&lt;/h2&gt;
+        &lt;div class=&quot;tk&quot; role=&quot;tablist&quot; aria-label=&quot;Connection&quot;&gt;
+          &lt;button id=&quot;invite-tab&quot; role=&quot;tab&quot; aria-selected=&quot;true&quot; aria-controls=&quot;invite-options&quot; data-connect-tab=&quot;invite&quot;&gt;INVITE&lt;/button&gt;
+          &lt;button id=&quot;join-tab&quot; role=&quot;tab&quot; aria-selected=&quot;false&quot; aria-controls=&quot;join-options&quot; data-connect-tab=&quot;join&quot;&gt;JOIN&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;invite-options&quot; class=&quot;rp&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;invite-tab&quot;&gt;
+          &lt;div id=&quot;ml&quot;&gt;&lt;button id=&quot;qf&quot; class=&quot;primary jl&quot;&gt;CREATE PARTY&lt;/button&gt;&lt;/div&gt;
+          &lt;div id=&quot;ll&quot; class=&quot;hidden&quot;&gt;
+            &lt;span class=&quot;field-label&quot;&gt;CODE&lt;/span&gt;
+            &lt;button id=&quot;nf&quot; class=&quot;party-code&quot; aria-label=&quot;Copy party code&quot;&gt;&lt;strong id=&quot;party-code-label&quot;&gt;&lt;/strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;⧉&lt;/span&gt;&lt;/button&gt;
+            &lt;input data-ua-off=&quot;&quot; id=&quot;online-invite&quot; readonly=&quot;&quot; aria-label=&quot;Invite link&quot; hidden=&quot;&quot;&gt;
+            &lt;button id=&quot;pf&quot; class=&quot;primary jl&quot;&gt;COPY LINK&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;join-options&quot; class=&quot;rp&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;join-tab&quot; hidden=&quot;&quot;&gt;
+          &lt;input id=&quot;yn&quot; type=&quot;text&quot; inputmode=&quot;none&quot; aria-label=&quot;Party code or invite link&quot; autocomplete=&quot;off&quot; autocorrect=&quot;off&quot; autocapitalize=&quot;off&quot; spellcheck=&quot;false&quot; data-1p-ignore=&quot;&quot; data-lpignore=&quot;true&quot; data-bwignore=&quot;&quot; data-form-type=&quot;other&quot; placeholder=&quot;# PARTY CODE&quot;&gt;
+          &lt;div id=&quot;xh&quot; class=&quot;hidden&quot;&gt;&lt;label for=&quot;wh&quot;&gt;FRIEND'S REGION&lt;/label&gt;&lt;select id=&quot;wh&quot; aria-label=&quot;Friend's server region&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+          &lt;button id=&quot;yh&quot; class=&quot;primary jl&quot;&gt;JOIN PARTY&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;details id=&quot;connection-options&quot; class=&quot;connection-options&quot;&gt;
+          &lt;summary&gt;OPTIONS &lt;span aria-hidden=&quot;true&quot;&gt;⌄&lt;/span&gt;&lt;/summary&gt;
+          &lt;button id=&quot;leave-party&quot; class=&quot;hidden&quot;&gt;LEAVE PARTY&lt;/button&gt;
+        &lt;/details&gt;
+        &lt;button id=&quot;uc&quot; class=&quot;kl lobby-action&quot; data-back=&quot;&quot;&gt;BACK&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/main&gt;
+    &lt;dialog id=&quot;analytics-consent&quot; hidden=&quot;&quot; tabindex=&quot;-1&quot; aria-label=&quot;Analytics preference&quot;&gt;
+      &lt;p&gt;Allow Google Analytics cookies to measure visits and gameplay. No player names or party codes are collected.&lt;/p&gt;
+      &lt;div class=&quot;eb&quot;&gt;
+        &lt;button data-ua=&quot;consent.accept&quot; id=&quot;analytics-accept&quot; type=&quot;button&quot;&gt;Allow Cookies&lt;/button&gt;
+        &lt;button data-ua=&quot;consent.decline&quot; id=&quot;analytics-decline&quot; type=&quot;button&quot;&gt;No thanks&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;small&gt;You can change your choice in Settings.&lt;/small&gt;
+    &lt;/dialog&gt;
+    &lt;section id=&quot;hud&quot; class=&quot;hidden&quot; aria-label=&quot;Match display&quot;&gt;
+      &lt;div id=&quot;goal-pointer&quot; class=&quot;hidden&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;ug&quot;&gt;➤&lt;/span&gt;&lt;span id=&quot;goal-pointer-label&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div id=&quot;xr&quot;&gt;
+      &lt;div id=&quot;yr&quot; class=&quot;hidden&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+      &lt;div id=&quot;ks&quot; class=&quot;hidden&quot;&gt;&lt;/div&gt;
+      &lt;div id=&quot;training-rating&quot; class=&quot;hidden&quot; role=&quot;group&quot; aria-label=&quot;Drill ratings and controls&quot;&gt;
+        &lt;dl&gt;
+          &lt;div class=&quot;ds&quot;&gt;&lt;dt&gt;DRILL RATING&lt;/dt&gt;&lt;dd id=&quot;wr&quot;&gt;—&lt;/dd&gt;&lt;/div&gt;
+          &lt;div class=&quot;ds&quot;&gt;&lt;dt&gt;YOUR RATING&lt;/dt&gt;&lt;dd&gt;&lt;span id=&quot;bs&quot;&gt;—&lt;/span&gt;&lt;small id=&quot;gs&quot;&gt;&lt;/small&gt;&lt;/dd&gt;&lt;/div&gt;
+        &lt;/dl&gt;
+        &lt;div class=&quot;training-actions&quot;&gt;
+          
+          &lt;button data-ua=&quot;hud.retry&quot; id=&quot;hs&quot; type=&quot;button&quot;&gt;&lt;kbd data-binding-hint=&quot;retryDrill|resetShot&quot; data-binding-hint-single=&quot;&quot;&gt;R&lt;/kbd&gt;RETRY&lt;/button&gt;
+          &lt;button data-ua=&quot;hud.next&quot; id=&quot;zr&quot; type=&quot;button&quot;&gt;&lt;kbd data-binding-hint=&quot;skipDrill&quot; data-binding-hint-single=&quot;&quot;&gt;N&lt;/kbd&gt;NEXT&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;/div&gt;
+      
+      &lt;div id=&quot;queue-status&quot; class=&quot;queue-status hidden&quot; role=&quot;status&quot;&gt;&lt;span class=&quot;queue-status-dot&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;span id=&quot;vm&quot;&gt;&lt;/span&gt;&lt;span id=&quot;queue-status-time&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;scoreboard&quot;&gt;
+        &lt;div class=&quot;team red&quot; aria-label=&quot;Red score&quot;&gt;
+          &lt;svg class=&quot;sp&quot; viewBox=&quot;0 0 24 28&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 1 22 5v10q0 7-10 12Q2 22 2 15V5Z&quot; fill=&quot;#07121c&quot; stroke=&quot;#f3f6f9&quot; stroke-width=&quot;1.4&quot;&gt;&lt;/path&gt;&lt;path d=&quot;m12 3 8 3v9q0 6-8 10-8-4-8-10V6Z&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot;&gt;&lt;/path&gt;&lt;g transform=&quot;translate(3 5) scale(.5625)&quot;&gt;&lt;circle cx=&quot;16&quot; cy=&quot;16&quot; r=&quot;14&quot; fill=&quot;#f3f6f9&quot; stroke=&quot;#f3f6f9&quot; stroke-width=&quot;2&quot;&gt;&lt;/circle&gt;&lt;g fill=&quot;#09151e&quot; stroke=&quot;#09151e&quot; stroke-width=&quot;1&quot;&gt;&lt;path d=&quot;m16 9 7 5-3 8h-8l-3-8Z&quot;&gt;&lt;/path&gt;&lt;path d=&quot;m3 10 6-5 3 2-3 7-6 1Zm18-5 6 5 2 5-6-1-3-7ZM7 23l5-1 4 6-3 2-6-3Zm13-1 5 1v4l-6 3-3-2ZM12 2h8l1 3-5 4-5-4Z&quot;&gt;&lt;/path&gt;&lt;/g&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#09151e&quot; stroke-width=&quot;1&quot;&gt;&lt;path d=&quot;m9 14-6 1m20-1 6 1M12 22l-5 1m13-1 5 1M16 9V3&quot;&gt;&lt;/path&gt;&lt;/g&gt;&lt;/g&gt;&lt;/svg&gt;&lt;span id=&quot;fc&quot;&gt;YOU&lt;/span&gt;&lt;strong id=&quot;gc&quot;&gt;0&lt;/strong&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;wc&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;clock&quot; aria-label=&quot;Match timer&quot;&gt;
+          &lt;span id=&quot;mode-label&quot;&gt;1v1 · MATCH&lt;/span&gt;&lt;strong id=&quot;timer&quot;&gt;3:00&lt;/strong&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;team blue&quot; aria-label=&quot;Blue score&quot;&gt;
+          &lt;strong id=&quot;cl&quot;&gt;0&lt;/strong&gt;&lt;span id=&quot;bl&quot;&gt;BOT&lt;/span&gt;&lt;svg class=&quot;sp&quot; viewBox=&quot;0 0 24 28&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 1 22 5v10q0 7-10 12Q2 22 2 15V5Z&quot; fill=&quot;#07121c&quot; stroke=&quot;#f3f6f9&quot; stroke-width=&quot;1.4&quot;&gt;&lt;/path&gt;&lt;path d=&quot;m12 3 8 3v9q0 6-8 10-8-4-8-10V6Z&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot;&gt;&lt;/path&gt;&lt;g transform=&quot;translate(3 5) scale(.5625)&quot;&gt;&lt;circle cx=&quot;16&quot; cy=&quot;16&quot; r=&quot;14&quot; fill=&quot;#f3f6f9&quot; stroke=&quot;#f3f6f9&quot; stroke-width=&quot;2&quot;&gt;&lt;/circle&gt;&lt;g fill=&quot;#09151e&quot; stroke=&quot;#09151e&quot; stroke-width=&quot;1&quot;&gt;&lt;path d=&quot;m16 9 7 5-3 8h-8l-3-8Z&quot;&gt;&lt;/path&gt;&lt;path d=&quot;m3 10 6-5 3 2-3 7-6 1Zm18-5 6 5 2 5-6-1-3-7ZM7 23l5-1 4 6-3 2-6-3Zm13-1 5 1v4l-6 3-3-2ZM12 2h8l1 3-5 4-5-4Z&quot;&gt;&lt;/path&gt;&lt;/g&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#09151e&quot; stroke-width=&quot;1&quot;&gt;&lt;path d=&quot;m9 14-6 1m20-1 6 1M12 22l-5 1m13-1 5 1M16 9V3&quot;&gt;&lt;/path&gt;&lt;/g&gt;&lt;/g&gt;&lt;/svg&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;co&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;div class=&quot;ho&quot;&gt;
+            &lt;div class=&quot;fo&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
+            &lt;div class=&quot;eo&quot;&gt;&lt;span&gt;G&lt;/span&gt;&lt;span&gt;O&lt;/span&gt;&lt;span&gt;A&lt;/span&gt;&lt;span&gt;L&lt;/span&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;vg&quot; role=&quot;status&quot; hidden=&quot;&quot;&gt;&lt;/div&gt;
+      &lt;ul id=&quot;zh&quot; aria-label=&quot;Game controls&quot;&gt;&lt;/ul&gt;
+      &lt;div class=&quot;lower-left&quot;&gt;
+        &lt;div class=&quot;camera-label&quot;&gt;
+          &lt;svg class=&quot;rc&quot; viewBox=&quot;0 0 32 32&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;16&quot; cy=&quot;16&quot; r=&quot;14&quot; fill=&quot;#f3f6f9&quot; stroke=&quot;#f3f6f9&quot; stroke-width=&quot;2&quot;&gt;&lt;/circle&gt;&lt;g fill=&quot;#09151e&quot; stroke=&quot;#09151e&quot; stroke-width=&quot;1&quot;&gt;&lt;path d=&quot;m16 9 7 5-3 8h-8l-3-8Z&quot;&gt;&lt;/path&gt;&lt;path d=&quot;m3 10 6-5 3 2-3 7-6 1Zm18-5 6 5 2 5-6-1-3-7ZM7 23l5-1 4 6-3 2-6-3Zm13-1 5 1v4l-6 3-3-2ZM12 2h8l1 3-5 4-5-4Z&quot;&gt;&lt;/path&gt;&lt;/g&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#09151e&quot; stroke-width=&quot;1&quot;&gt;&lt;path d=&quot;m9 14-6 1m20-1 6 1M12 22l-5 1m13-1 5 1M16 9V3&quot;&gt;&lt;/path&gt;&lt;/g&gt;&lt;/svg&gt;&lt;b id=&quot;tc&quot;&gt;BALL CAM&lt;/b&gt;&lt;span id=&quot;camera-dot&quot;&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;speed&quot;&gt;&lt;strong id=&quot;speed&quot;&gt;0&lt;/strong&gt;&lt;span&gt;KM/H&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;ab&quot;&gt;
+          &lt;kbd data-binding-hint=&quot;powerslide&quot;&gt;SHIFT&lt;/kbd&gt; drift &lt;kbd data-binding-hint=&quot;jump&quot;&gt;RIGHT MOUSE / SPACE&lt;/kbd&gt; jump &lt;kbd data-binding-hint=&quot;boost&quot;&gt;LEFT MOUSE&lt;/kbd&gt; boost
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;lc&quot;&gt;
+        &lt;div id=&quot;ic&quot; role=&quot;meter&quot; aria-label=&quot;Boost remaining&quot; aria-valuemin=&quot;0&quot; aria-valuemax=&quot;100&quot; aria-valuenow=&quot;100&quot;&gt;
+          &lt;svg class=&quot;kc&quot; viewBox=&quot;0 0 28 40&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M19 0 1 23h11l-3 17 18-25H16Z&quot; fill=&quot;currentColor&quot;&gt;&lt;/path&gt;&lt;/svg&gt;
+          &lt;div class=&quot;mc&quot; aria-hidden=&quot;true&quot;&gt;&lt;div class=&quot;jc&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;strong id=&quot;boost-value&quot;&gt;100&lt;/strong&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;button data-ua=&quot;hud.pause&quot; id=&quot;sl&quot; class=&quot;sl&quot; aria-label=&quot;Pause game&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 20 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M1 1h6v22H1Zm12 0h6v22h-6Z&quot; fill=&quot;currentColor&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;span&gt;PAUSE&lt;/span&gt;&lt;kbd&gt;ESC&lt;/kbd&gt;
+      &lt;/button&gt;
+      &lt;button data-ua=&quot;hud.change-controls&quot; id=&quot;vc&quot; class=&quot;vc&quot; type=&quot;button&quot;&gt;CHANGE&lt;br&gt;CONTROLS&lt;/button&gt;
+      &lt;div class=&quot;telemetry&quot;&gt;
+        &lt;span id=&quot;surface&quot;&gt;ON THE PITCH&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+    &lt;div id=&quot;ek&quot; class=&quot;ek hidden&quot; role=&quot;status&quot; aria-live=&quot;polite&quot; aria-atomic=&quot;true&quot;&gt;&lt;/div&gt;
+    &lt;div id=&quot;announcement&quot; class=&quot;announcement hidden&quot;&gt;
+      &lt;span id=&quot;hb&quot;&gt;&lt;/span&gt;&lt;strong id=&quot;announce-title&quot;&gt;&lt;/strong&gt;
+      &lt;p id=&quot;announce-detail&quot;&gt;&lt;/p&gt;
+    &lt;/div&gt;
+    
+    &lt;section id=&quot;winner-showcase&quot; class=&quot;winner-showcase hidden&quot; aria-labelledby=&quot;np&quot; aria-live=&quot;polite&quot;&gt;
+      &lt;header class=&quot;showcase-title&quot;&gt;
+        &lt;span class=&quot;ip&quot;&gt;WINNER&lt;/span&gt;
+        &lt;strong id=&quot;np&quot;&gt;RED&lt;/strong&gt;
+      &lt;/header&gt;
+      &lt;div id=&quot;kp&quot; class=&quot;kp&quot;&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    
+    &lt;div id=&quot;nq&quot; class=&quot;modal fk hidden&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;qq&quot; aria-describedby=&quot;oq&quot; aria-hidden=&quot;true&quot; inert=&quot;&quot;&gt;
+      &lt;div class=&quot;pq panel&quot;&gt;
+        &lt;h2 id=&quot;qq&quot;&gt;CHOOSE YOUR CONTROLS STYLE&lt;/h2&gt;
+        &lt;div class=&quot;touch-layout-options&quot; role=&quot;group&quot; aria-label=&quot;Controls style&quot;&gt;&lt;/div&gt;
+        &lt;p id=&quot;oq&quot; class=&quot;oq&quot;&gt;* You can always switch between styles in Settings or with Change Controls in a match.&lt;/p&gt;
+        &lt;button data-ua=&quot;touch-style.how-to&quot; id=&quot;gq&quot; type=&quot;button&quot; hidden=&quot;&quot;&gt;▶ HOW TO PLAY&lt;/button&gt;
+        &lt;button data-ua=&quot;touch-style.continue&quot; id=&quot;lq&quot; type=&quot;button&quot; class=&quot;primary&quot; data-back=&quot;&quot;&gt;CONTINUE&lt;/button&gt;
+        &lt;div id=&quot;dq&quot; class=&quot;dq&quot; hidden=&quot;&quot;&gt;
+          &lt;div class=&quot;fq&quot;&gt;&lt;/div&gt;
+          &lt;ol class=&quot;jq&quot;&gt;
+            &lt;li&gt;Put your phone down flat on a table.&lt;/li&gt;
+            &lt;li&gt;Your left hand drives with the keys: W forward, S reverse, A and D steer, Q and E air roll.&lt;/li&gt;
+            &lt;li&gt;Your right hand clicks the mouse: the left button boosts, the right button jumps.&lt;/li&gt;
+            &lt;li&gt;Play with both hands at once: you have more control than with the phone in your hands.&lt;/li&gt;
+          &lt;/ol&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;iq&quot; hidden=&quot;&quot;&gt;&lt;/div&gt;
+        &lt;button data-ua=&quot;touch-style.how-to-done&quot; id=&quot;eq&quot; type=&quot;button&quot; class=&quot;primary&quot; data-back=&quot;&quot; hidden=&quot;&quot;&gt;GOT IT&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;pause&quot; class=&quot;modal fk hidden&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;hm&quot; aria-hidden=&quot;true&quot; inert=&quot;&quot;&gt;
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;h2 id=&quot;hm&quot;&gt;PAUSED&lt;/h2&gt;
+        &lt;p id=&quot;pause-reason&quot; role=&quot;status&quot; hidden=&quot;&quot;&gt;&lt;/p&gt;
+        &lt;div id=&quot;xl&quot;&gt;
+          &lt;button data-ua=&quot;pause.resume&quot; id=&quot;resume-button&quot; class=&quot;rl&quot;&gt;&lt;span class=&quot;pause-icon&quot; aria-hidden=&quot;true&quot;&gt;▶&lt;/span&gt;&lt;span id=&quot;resume-label&quot;&gt;RESUME GAME&lt;/span&gt;&lt;/button&gt;
+          &lt;button data-ua=&quot;pause.fullscreen&quot; id=&quot;zl&quot; class=&quot;rl&quot;&gt;&lt;svg class=&quot;pause-icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M9 3H3v6M15 3h6v6M21 15v6h-6M9 21H3v-6&quot;&gt;&lt;/path&gt;&lt;/svg&gt;FULLSCREEN&lt;/button&gt;
+          &lt;button data-ua=&quot;pause.settings&quot; id=&quot;fm&quot; class=&quot;rl gm&quot;&gt;&lt;svg class=&quot;pause-icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;3&quot;&gt;&lt;/circle&gt;&lt;path d=&quot;M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;SETTINGS&lt;/button&gt;
+          &lt;div class=&quot;dm bm&quot;&gt;
+            &lt;div class=&quot;jo&quot;&gt;&lt;span id=&quot;quality-label&quot;&gt;GRAPHICS&lt;/span&gt;&lt;button data-ua=&quot;pause.quality&quot; id=&quot;quality&quot; class=&quot;cm um&quot; value=&quot;ultra&quot; aria-labelledby=&quot;quality-label quality-value&quot;&gt;&lt;span id=&quot;quality-value&quot;&gt;ULTRA&lt;/span&gt;&lt;/button&gt;&lt;/div&gt;
+            &lt;div class=&quot;sc vf&quot;&gt;
+              &lt;label for=&quot;pause-master-volume&quot;&gt;MASTER VOLUME&lt;/label&gt;
+              &lt;input data-ua=&quot;pause.volume&quot; data-ua-value=&quot;master&quot; id=&quot;pause-master-volume&quot; data-mix-volume=&quot;master&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; value=&quot;100&quot; aria-valuetext=&quot;100 percent&quot;&gt;
+              &lt;output id=&quot;pause-master-volume-value&quot; for=&quot;pause-master-volume&quot; aria-hidden=&quot;true&quot;&gt;100%&lt;/output&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;yl&quot;&gt;
+            &lt;button data-ua=&quot;pause.restart&quot; id=&quot;kn&quot; class=&quot;rl&quot;&gt;&lt;span class=&quot;pause-icon&quot; aria-hidden=&quot;true&quot;&gt;↻&lt;/span&gt;RESTART MATCH&lt;/button&gt;
+            &lt;button data-ua=&quot;pause.end-match&quot; id=&quot;uf&quot; class=&quot;rl hidden&quot;&gt;&lt;svg class=&quot;pause-icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;6&quot; y=&quot;6&quot; width=&quot;12&quot; height=&quot;12&quot; rx=&quot;1.5&quot;&gt;&lt;/rect&gt;&lt;/svg&gt;END PRIVATE MATCH&lt;/button&gt;
+            &lt;button data-ua=&quot;pause.quit&quot; id=&quot;quit-button&quot; class=&quot;rl&quot;&gt;&lt;svg class=&quot;pause-icon wf&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M10 4h10v16H10M2 12h12m-4-4 4 4-4 4&quot;&gt;&lt;/path&gt;&lt;/svg&gt;EXIT TO MAIN MENU&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;pause-confirm&quot; hidden=&quot;&quot;&gt;
+          &lt;h3 id=&quot;wl&quot;&gt;&lt;/h3&gt;
+          &lt;p id=&quot;pause-confirm-detail&quot;&gt;&lt;/p&gt;
+          &lt;button data-ua=&quot;pause.cancel&quot; id=&quot;tl&quot; class=&quot;rl&quot; data-back=&quot;&quot;&gt;CANCEL&lt;/button&gt;
+          &lt;button data-ua=&quot;pause.confirm&quot; id=&quot;vl&quot; class=&quot;rl&quot;&gt;&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;am&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;span&gt;&lt;kbd class=&quot;jh&quot; data-pad-glyph=&quot;dpad&quot;&gt;&lt;/kbd&gt;MOVE&lt;/span&gt;&lt;span&gt;&lt;kbd class=&quot;kh&quot; data-pad-glyph=&quot;0&quot;&gt;&lt;/kbd&gt;SELECT&lt;/span&gt;&lt;span&gt;&lt;kbd class=&quot;fh&quot; data-pad-glyph=&quot;1&quot;&gt;&lt;/kbd&gt;&lt;b id=&quot;pause-back-label&quot;&gt;RESUME&lt;/b&gt;&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;finish&quot; class=&quot;modal fk hidden&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;xn&quot; aria-hidden=&quot;true&quot; inert=&quot;&quot;&gt;
+      &lt;section class=&quot;nn&quot;&gt;
+        &lt;span class=&quot;eyebrow&quot;&gt;FULL TIME&lt;/span&gt;
+        &lt;h2 id=&quot;xn&quot;&gt;RED WINS!&lt;/h2&gt;
+        &lt;div class=&quot;sn&quot;&gt;&lt;span class=&quot;vn red&quot;&gt;RED&lt;/span&gt;&lt;strong id=&quot;mn&quot;&gt;0&lt;/strong&gt;&lt;i&gt;:&lt;/i&gt;&lt;strong id=&quot;qn&quot;&gt;0&lt;/strong&gt;&lt;span class=&quot;vn blue&quot;&gt;BLUE&lt;/span&gt;&lt;/div&gt;
+      &lt;/section&gt;
+      &lt;div class=&quot;panel un&quot;&gt;
+        &lt;header&gt;&lt;h2&gt;MATCH STATS&lt;/h2&gt;&lt;span id=&quot;pn&quot;&gt;&lt;/span&gt;&lt;/header&gt;
+        &lt;table aria-label=&quot;Player match stats&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;PLAYER&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;GOALS&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;ASSISTS&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;SAVES&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;rn&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;
+        &lt;div class=&quot;ln&quot;&gt;&lt;button data-ua=&quot;results.again&quot; id=&quot;hn&quot; class=&quot;primary&quot;&gt;PLAY AGAIN&lt;/button&gt;&lt;p id=&quot;jn&quot; class=&quot;el&quot; hidden=&quot;&quot;&gt;Party owner must start the game.&lt;/p&gt;&lt;button data-ua=&quot;results.menu&quot; id=&quot;xf&quot;&gt;EXIT TO MAIN MENU&lt;/button&gt;&lt;/div&gt;
+        &lt;div class=&quot;am&quot; aria-hidden=&quot;true&quot;&gt;&lt;span&gt;&lt;kbd class=&quot;jh&quot; data-pad-glyph=&quot;dpad&quot;&gt;&lt;/kbd&gt;MOVE&lt;/span&gt;&lt;span&gt;&lt;kbd class=&quot;kh&quot; data-pad-glyph=&quot;0&quot;&gt;&lt;/kbd&gt;SELECT&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;help&quot; class=&quot;modal fk hidden&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;dh&quot; aria-hidden=&quot;true&quot; inert=&quot;&quot;&gt;
+      &lt;div class=&quot;zo&quot;&gt;
+      &lt;div class=&quot;panel controls&quot;&gt;
+        &lt;h2 id=&quot;dh&quot;&gt;SETTINGS&lt;/h2&gt;
+        &lt;button data-ua=&quot;controls.back&quot; id=&quot;close-help&quot; type=&quot;button&quot; data-nav=&quot;&quot;&gt;BACK&lt;/button&gt;
+        &lt;div id=&quot;settings-body&quot; class=&quot;settings-body&quot;&gt;
+          &lt;div id=&quot;qo&quot; class=&quot;wo uo&quot;&gt;
+            &lt;section class=&quot;ko&quot; aria-label=&quot;Controls and camera&quot;&gt;
+              &lt;div class=&quot;yb&quot; id=&quot;ym&quot;&gt;Controls&lt;/div&gt;
+              &lt;div id=&quot;wm&quot; role=&quot;group&quot; aria-labelledby=&quot;ym&quot;&gt;&lt;/div&gt;
+              &lt;div id=&quot;jf&quot;&gt;&lt;/div&gt;
+              &lt;div id=&quot;menu-camera-settings&quot; role=&quot;group&quot; aria-label=&quot;Camera settings&quot;&gt;&lt;/div&gt;
+            &lt;/section&gt;
+            &lt;section class=&quot;ko&quot;&gt;
+              &lt;div class=&quot;yb&quot;&gt;Graphics&lt;/div&gt;
+              &lt;div class=&quot;settings-row&quot;&gt;&lt;span id=&quot;menu-quality-label&quot; class=&quot;settings-label&quot;&gt;Quality&lt;/span&gt;&lt;button data-ua=&quot;settings.quality&quot; id=&quot;menu-quality&quot; class=&quot;cm um&quot; value=&quot;ultra&quot; aria-labelledby=&quot;menu-quality-label menu-quality-value&quot;&gt;&lt;span id=&quot;menu-quality-value&quot;&gt;ULTRA&lt;/span&gt;&lt;/button&gt;&lt;/div&gt;
+              &lt;label class=&quot;settings-row&quot;&gt;&lt;span class=&quot;settings-label&quot;&gt;Show FPS&lt;/span&gt;&lt;input data-ua=&quot;settings.show-fps&quot; id=&quot;settings-show-fps&quot; type=&quot;checkbox&quot; checked=&quot;&quot;&gt;&lt;/label&gt;
+              &lt;div class=&quot;yb&quot;&gt;Sound&lt;/div&gt;
+              &lt;div class=&quot;settings-row sc vf&quot;&gt;
+                &lt;label for=&quot;menu-master-volume&quot;&gt;Master volume&lt;/label&gt;
+                &lt;input data-ua=&quot;settings.volume&quot; data-ua-value=&quot;master&quot; id=&quot;menu-master-volume&quot; data-mix-volume=&quot;master&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; value=&quot;100&quot; aria-valuetext=&quot;100 percent&quot;&gt;
+                &lt;output id=&quot;menu-master-volume-value&quot; for=&quot;menu-master-volume&quot; aria-hidden=&quot;true&quot;&gt;100%&lt;/output&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;settings-row sc vf&quot;&gt;
+                &lt;label for=&quot;menu-effects-volume&quot;&gt;Effects volume&lt;/label&gt;
+                &lt;input data-ua=&quot;settings.volume&quot; data-ua-value=&quot;effects&quot; id=&quot;menu-effects-volume&quot; data-mix-volume=&quot;sfx&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; value=&quot;100&quot; aria-valuetext=&quot;100 percent&quot;&gt;
+                &lt;output id=&quot;menu-effects-volume-value&quot; for=&quot;menu-effects-volume&quot; aria-hidden=&quot;true&quot;&gt;100%&lt;/output&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;settings-row sc vf&quot;&gt;
+                &lt;label for=&quot;menu-crowd-volume&quot;&gt;Crowd volume&lt;/label&gt;
+                &lt;input data-ua=&quot;settings.volume&quot; data-ua-value=&quot;crowd&quot; id=&quot;menu-crowd-volume&quot; data-mix-volume=&quot;crowd&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; value=&quot;100&quot; aria-valuetext=&quot;100 percent&quot;&gt;
+                &lt;output id=&quot;menu-crowd-volume-value&quot; for=&quot;menu-crowd-volume&quot; aria-hidden=&quot;true&quot;&gt;100%&lt;/output&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;yb&quot;&gt;Game&lt;/div&gt;
+              &lt;div class=&quot;settings-row&quot;&gt;
+                &lt;label for=&quot;party-region&quot; class=&quot;settings-label&quot;&gt;Region&lt;/label&gt;
+                &lt;select data-ua=&quot;settings.region&quot; id=&quot;party-region&quot; aria-label=&quot;Party region&quot;&gt;
+                &lt;option value=&quot;eu&quot;&gt;Europe&lt;/option&gt;
+                &lt;option value=&quot;me&quot;&gt;Middle East&lt;/option&gt;
+                &lt;option value=&quot;use&quot;&gt;US East&lt;/option&gt;
+                &lt;option value=&quot;usw&quot;&gt;US West&lt;/option&gt;
+                &lt;option value=&quot;sa&quot;&gt;South America&lt;/option&gt;
+                &lt;option value=&quot;asia&quot;&gt;Asia&lt;/option&gt;
+                &lt;option value=&quot;oc&quot;&gt;Oceania&lt;/option&gt;
+                &lt;/select&gt;
+              &lt;/div&gt;
+              &lt;label class=&quot;settings-row&quot;&gt;&lt;span class=&quot;settings-label&quot;&gt;Show ping&lt;/span&gt;&lt;input data-ua=&quot;settings.show-ping&quot; id=&quot;yo&quot; type=&quot;checkbox&quot; checked=&quot;&quot;&gt;&lt;/label&gt;
+              &lt;div class=&quot;settings-row settings-section&quot;&gt;&lt;label for=&quot;fb&quot; class=&quot;settings-label&quot;&gt;Cookies&lt;/label&gt;&lt;select data-ua=&quot;settings.cookies&quot; id=&quot;fb&quot;&gt;&lt;option value=&quot;denied&quot;&gt;Off&lt;/option&gt;&lt;option value=&quot;granted&quot;&gt;On&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+              &lt;nav class=&quot;settings-row vo&quot; aria-label=&quot;Legal&quot;&gt;
+                &lt;a data-ua=&quot;settings.legal&quot; data-ua-value=&quot;terms&quot; href=&quot;https://nitro.car/terms&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Terms of Service&lt;/a&gt;
+                &lt;a data-ua=&quot;settings.legal&quot; data-ua-value=&quot;privacy&quot; href=&quot;https://nitro.car/privacy&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Privacy policy&lt;/a&gt;
+                &lt;span class=&quot;mo&quot;&gt;© 2026 Thinking Games Inc. All rights reserved.&lt;/span&gt;
+              &lt;/nav&gt;
+            &lt;/section&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;oo&quot;&gt;
+          &lt;div class=&quot;settings-foot-main&quot;&gt;
+            &lt;div class=&quot;nb&quot;&gt;&lt;span id=&quot;ec&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;&lt;/span&gt;&lt;button data-ua=&quot;controls.bind-cancel&quot; type=&quot;button&quot; id=&quot;jb&quot; hidden=&quot;&quot;&gt;Cancel&lt;/button&gt;&lt;button data-ua=&quot;controls.bind-clear&quot; type=&quot;button&quot; id=&quot;sb&quot; hidden=&quot;&quot;&gt;Clear&lt;/button&gt;&lt;/div&gt;
+            &lt;div id=&quot;kf&quot; role=&quot;group&quot; aria-label=&quot;Control preferences&quot;&gt;
+              &lt;button data-ua=&quot;controls.vibration&quot; data-ua-value=&quot;off&quot; id=&quot;pause-vibration&quot; class=&quot;cm&quot; value=&quot;off&quot; data-nav=&quot;&quot; aria-labelledby=&quot;pause-vibration-label pause-vibration-value&quot; title=&quot;Gamepad rumble and supported phone vibration&quot;&gt;&lt;span id=&quot;pause-vibration-label&quot;&gt;Controller vibration&lt;/span&gt;&lt;strong id=&quot;pause-vibration-value&quot;&gt;OFF&lt;/strong&gt;&lt;/button&gt;
+              &lt;button data-ua=&quot;controls.hide-touch&quot; data-ua-value=&quot;auto&quot; id=&quot;pause-controller-zen&quot; class=&quot;cm&quot; value=&quot;auto&quot; data-nav=&quot;&quot; aria-labelledby=&quot;pause-controller-zen-label pause-controller-zen-value&quot; title=&quot;Auto hides touch controls with controller input. Tap the screen to bring them back.&quot;&gt;&lt;span id=&quot;pause-controller-zen-label&quot;&gt;Hide touch controls&lt;/span&gt;&lt;strong id=&quot;pause-controller-zen-value&quot;&gt;ON&lt;/strong&gt;&lt;/button&gt;
+              &lt;button data-ua=&quot;controls.hints&quot; id=&quot;pause-keybinding-hints&quot; class=&quot;cm&quot; value=&quot;show&quot; data-nav=&quot;&quot; aria-labelledby=&quot;pause-keybinding-hints-label pause-keybinding-hints-value&quot;&gt;&lt;span id=&quot;pause-keybinding-hints-label&quot;&gt;Show controls in game&lt;/span&gt;&lt;strong id=&quot;pause-keybinding-hints-value&quot;&gt;ON&lt;/strong&gt;&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;span id=&quot;zb&quot; class=&quot;ap&quot;&gt;&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;po&quot;&gt;
+            &lt;button data-ua=&quot;controls.defaults&quot; type=&quot;button&quot; id=&quot;bc&quot; data-nav=&quot;&quot;&gt;Defaults&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;bp&quot; class=&quot;bp&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;te&quot; class=&quot;hidden&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;xe&quot; aria-hidden=&quot;true&quot; inert=&quot;&quot;&gt;
+      &lt;div class=&quot;we&quot; tabindex=&quot;-1&quot;&gt;
+        &lt;div class=&quot;ve&quot;&gt;
+          &lt;h2 id=&quot;xe&quot;&gt;CONNECT A CONTROLLER&lt;/h2&gt;
+          &lt;button data-ua=&quot;controller.close&quot; id=&quot;qd&quot; class=&quot;qd&quot; aria-label=&quot;Close&quot;&gt;✕&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;ol class=&quot;oe&quot; aria-label=&quot;Steps&quot;&gt;
+          &lt;li&gt;1&amp;nbsp;CONTROLLER&lt;/li&gt;&lt;li&gt;2&amp;nbsp;CONNECTION&lt;/li&gt;&lt;li id=&quot;ge&quot;&gt;3&amp;nbsp;SET UP&lt;/li&gt;
+        &lt;/ol&gt;
+        &lt;section data-controller-step=&quot;pick&quot; aria-labelledby=&quot;le&quot;&gt;
+          &lt;p id=&quot;le&quot; class=&quot;pe&quot;&gt;Which controller do you have?&lt;/p&gt;
+          &lt;div class=&quot;od&quot;&gt;
+            &lt;button data-ua=&quot;controller.pick&quot; data-ua-value=&quot;ps5&quot; class=&quot;nd&quot; data-controller=&quot;ps5&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;ne&quot;&gt;&lt;img alt=&quot;&quot; draggable=&quot;false&quot;&gt;&lt;/span&gt;&lt;strong&gt;PLAYSTATION&lt;/strong&gt;&lt;/button&gt;
+            &lt;button data-ua=&quot;controller.pick&quot; data-ua-value=&quot;xbox&quot; class=&quot;nd&quot; data-controller=&quot;xbox&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;ne&quot;&gt;&lt;img alt=&quot;&quot; draggable=&quot;false&quot;&gt;&lt;/span&gt;&lt;strong&gt;XBOX&lt;/strong&gt;&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+        &lt;section data-controller-step=&quot;connection&quot; aria-labelledby=&quot;wd&quot; hidden=&quot;&quot;&gt;
+          &lt;p id=&quot;wd&quot; class=&quot;pe&quot;&gt;How do you want to connect it?&lt;/p&gt;
+          &lt;div class=&quot;od&quot;&gt;
+            &lt;button data-ua=&quot;controller.connection&quot; data-ua-value=&quot;cable&quot; class=&quot;nd&quot; data-connection=&quot;cable&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;ne&quot;&gt;&lt;img alt=&quot;&quot; draggable=&quot;false&quot;&gt;&lt;span class=&quot;lk&quot; aria-hidden=&quot;true&quot; inert=&quot;&quot;&gt;&lt;/span&gt;&lt;/span&gt;&lt;strong&gt;WITH A CABLE&lt;/strong&gt;&lt;/button&gt;
+            &lt;button data-ua=&quot;controller.connection&quot; data-ua-value=&quot;bluetooth&quot; class=&quot;nd&quot; data-connection=&quot;bluetooth&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;ne&quot;&gt;&lt;img alt=&quot;&quot; draggable=&quot;false&quot;&gt;&lt;span class=&quot;lk&quot; aria-hidden=&quot;true&quot; inert=&quot;&quot;&gt;&lt;/span&gt;&lt;/span&gt;&lt;strong&gt;BLUETOOTH&lt;/strong&gt;&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+        &lt;section data-controller-step=&quot;connect&quot; aria-labelledby=&quot;vd&quot; hidden=&quot;&quot;&gt;
+          &lt;div class=&quot;rd&quot;&gt;
+            
+            &lt;div class=&quot;ud&quot;&gt;
+              &lt;p id=&quot;vd&quot; class=&quot;pe&quot;&gt;&lt;/p&gt;
+              &lt;ol id=&quot;ce&quot; class=&quot;ce&quot;&gt;&lt;/ol&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;he&quot; class=&quot;he&quot;&gt;&lt;/div&gt;
+            &lt;div class=&quot;sd&quot;&gt;
+              &lt;p id=&quot;ze&quot; class=&quot;ze&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;&lt;i aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;span&gt;&lt;/span&gt;&lt;/p&gt;
+              &lt;span id=&quot;hf&quot; class=&quot;hf&quot;&gt;&lt;/span&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+        &lt;div class=&quot;ue&quot;&gt;
+          &lt;button data-ua=&quot;controller.back&quot; id=&quot;jd&quot; class=&quot;jd&quot; hidden=&quot;&quot;&gt;◀ BACK&lt;/button&gt;
+          &lt;p id=&quot;qe&quot; class=&quot;qe&quot; role=&quot;status&quot; hidden=&quot;&quot;&gt;&lt;i aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;Your controller is connected!&lt;/p&gt;
+          &lt;button data-ua=&quot;controller.done&quot; id=&quot;yd&quot; class=&quot;yd&quot; hidden=&quot;&quot;&gt;DONE&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;div id=&quot;qh&quot; class=&quot;hidden&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;rh&quot; aria-hidden=&quot;true&quot; inert=&quot;&quot;&gt;
+      &lt;div class=&quot;we&quot; tabindex=&quot;-1&quot;&gt;
+        &lt;div class=&quot;ve&quot;&gt;
+          &lt;h2 id=&quot;rh&quot;&gt;INSTALL THE GAME&lt;/h2&gt;
+          &lt;button data-ua=&quot;install.close&quot; class=&quot;qd&quot; data-install-close=&quot;&quot; aria-label=&quot;Close&quot;&gt;✕&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;section data-controller-step=&quot;connect&quot; aria-labelledby=&quot;rh&quot;&gt;
+          &lt;div class=&quot;rd&quot;&gt;
+            
+            &lt;ol class=&quot;ud&quot;&gt;
+              &lt;li&gt;Tap Share (in Safari: More, then Share).&lt;/li&gt;
+              &lt;li&gt;Tap Add to Home Screen, then Add.&lt;/li&gt;
+              &lt;li&gt;Play from your Home Screen.&lt;/li&gt;
+            &lt;/ol&gt;
+            &lt;div class=&quot;he&quot; data-install-media=&quot;&quot;&gt;&lt;/div&gt;
+            &lt;div class=&quot;sd&quot;&gt;
+              &lt;p class=&quot;ze ph&quot;&gt;No ••• button? Tap Share in the toolbar or address bar.&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+        &lt;div class=&quot;ue&quot;&gt;
+          &lt;button data-ua=&quot;install.done&quot; class=&quot;yd&quot; data-install-done=&quot;&quot;&gt;GOT IT&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;div class=&quot;mh&quot;&gt;
+      &lt;div class=&quot;zf&quot; aria-hidden=&quot;true&quot;&gt;FPS: &lt;span id=&quot;fps&quot;&gt;60&lt;/span&gt;&lt;/div&gt;
+      &lt;div id=&quot;io&quot; class=&quot;io hidden&quot;&gt;Ping: &lt;span id=&quot;ping&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;toast&quot; class=&quot;toast hidden&quot;&gt;&lt;/div&gt;
+    &lt;div id=&quot;network-status&quot; class=&quot;network-status hidden&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+    &lt;script&gt;(()=&gt;{let e=&quot;loading&quot;;const t=document.getElementById(&quot;loading&quot;);const a=document.getElementById(&quot;error&quot;);const o=document.getElementById(&quot;error-message&quot;);document.documentElement.dataset.gameReady=&quot;false&quot;;const n=&quot;https://api.nitro.car&quot;;let r=&quot;&quot;;const i=/googletagmanager\.com|google-analytics\.com|googlesyndication\.com|adtrafficquality\.google|doubleclick\.net|cloudflareinsights\.com|\/beacon\.min\.js\b/i;const d=e=&gt;/\/(?:assets|src)\/[^/?#]+\.m?js(?:[?#]|$)/.test(e)&amp;&amp;!/^(?:chrome|moz|safari-web)-extension:|^user-script:/.test(e);const s=e=&gt;{try{return new URL(e).pathname}catch{return&quot;&quot;}};const l=()=&gt;(e===&quot;loading&quot;||e===&quot;timeout&quot;)&amp;&amp;!window.gameScriptStarted;const m=&quot;The game could not start in this browser. Update the browser to the latest version, or try another one. If it is up to date, your network, a firewall or a browser extension may be blocking the game: reload, or try another network.&quot;;window.addEventListener?.(&quot;error&quot;,e=&gt;{const t=e.target;if(t&amp;&amp;t!==window&amp;&amp;t.tagName){const e=t.src||t.href||&quot;&quot;;if(i.test(e))return;r=`${t.tagName} failed to load${e?`: ${s(e)}`:&quot;&quot;}`;if(t.tagName===&quot;SCRIPT&quot;&amp;&amp;t.type===&quot;module&quot;&amp;&amp;l())window.gameLoadFailed(m,&quot;The game's module failed to load&quot;);return}if(i.test(e.filename||&quot;&quot;))return;r=String(e.message||&quot;&quot;);if(l()&amp;&amp;d(e.filename||&quot;&quot;))window.gameLoadFailed(m,&quot;The game's scripts failed to run&quot;)},true);const c=()=&gt;{const e={arm:&quot;&quot;,draw:&quot;&quot;,arm_stamp:4};try{const t=JSON.parse(localStorage.getItem(&quot;nitro.car.matchmaking:global&quot;)||&quot;null&quot;)?.id;const a=JSON.parse(localStorage.getItem(&quot;nitro.car.training-group.v1&quot;)||&quot;null&quot;);if(t&amp;&amp;a?.account===t&amp;&amp;typeof a.arm===&quot;string&quot;&amp;&amp;a.arm)return{...e,arm:a.arm,draw:typeof a.draw===&quot;string&quot;?a.draw:&quot;&quot;}}catch{}return e};const g=(e,t)=&gt;{try{if(window.errorReporterReady||!/^https:\/\//.test(n)||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))return;navigator.sendBeacon(n.replace(/\/$/,&quot;&quot;)+&quot;/errors&quot;,new Blob([JSON.stringify({kind:e,fatal:true,name:&quot;BootError&quot;,message:(r?`${t} (${r})`:t).slice(0,500),release:&quot;1.3.0-preview.1&quot;,screen:&quot;loading&quot;,ua:navigator.userAgent.slice(0,300),uptimeMs:Math.round(performance.now()),...c()})],{type:&quot;text/plain&quot;}))}catch{}};const u=(e,n,r)=&gt;{t.classList.add(&quot;hidden&quot;);a.dataset.loadFailure=n;a.classList.remove(&quot;hidden&quot;);document.getElementById(&quot;error-kind&quot;).textContent=n===&quot;timeout&quot;?&quot;LOAD IN PROGRESS&quot;:r||&quot;CONNECTION ERROR&quot;;document.getElementById(&quot;error-title&quot;).textContent=n===&quot;timeout&quot;?&quot;STILL LOADING&quot;:&quot;UNABLE TO START&quot;;o.textContent=e};window.gameLoadFailed=function(t,a,o){e=&quot;fatal&quot;;clearTimeout(window.gameLoadWatchdog);g(&quot;fatal&quot;,String(a||t));document.documentElement.dataset.gameReady=&quot;false&quot;;u(t,&quot;fatal&quot;,o)};window.gameLoadTimedOut=function(){if(e!==&quot;loading&quot;)return;e=&quot;timeout&quot;;g(&quot;load-timeout&quot;,&quot;Still loading after 45 s&quot;);u(&quot;Loading is taking longer than expected. The game is still loading and will open when ready. You can also reload to try again.&quot;,&quot;timeout&quot;)};window.gameLoadReady=function(){clearTimeout(window.gameLoadWatchdog);t.classList.add(&quot;hidden&quot;);if(e===&quot;fatal&quot;)return false;if(e===&quot;timeout&quot;&amp;&amp;a.dataset.loadFailure===&quot;timeout&quot;){a.classList.add(&quot;hidden&quot;);delete a.dataset.loadFailure;o.textContent=&quot;&quot;}e=&quot;ready&quot;;document.documentElement.dataset.gameReady=&quot;true&quot;;return true};window.gameLoadWatchdog=setTimeout(window.gameLoadTimedOut,45e3)})();&lt;/script&gt;
+    &lt;div id=&quot;ck&quot; class=&quot;ck&quot; hidden=&quot;&quot; aria-hidden=&quot;true&quot;&gt;
+      &lt;svg viewBox=&quot;0 0 16 24&quot;&gt;&lt;path d=&quot;M1 1v17.5l4.2-3.9 2.9 6.6 2.7-1.2-2.9-6.5H14Z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;
+    &lt;/div&gt;
+    
+  
+
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+<script>
+// nitro.car for sites that embed games from jsDelivr. jsDelivr serves HTML as text,
+// so this page writes the current release into the frame above, with a <base> at
+// the release's files. latest.json names the commit that holds them. Each of
+// jsDelivr's hosts serves the same files; some filters block cdn.jsdelivr.net but
+// allow fastly.jsdelivr.net, so a host that fails hands over to the next one.
+(async function () {
+  var mirrors = ["https://cdn.jsdelivr.net/gh/nitrocargit/files@","https://fastly.jsdelivr.net/gh/nitrocargit/files@"];
+  var frame = document.getElementById("nitro-car-game");
+  // The release on `mirror`. A host that is not the last gets 10 s: a filter may stall it.
+  async function release(mirror, last) {
+    var controller = new AbortController();
+    var timer = last ? 0 : setTimeout(function () { controller.abort(); }, 10000);
+    try {
+      var latest = await fetch(mirror + "main/latest.json", { cache: "no-store", signal: controller.signal });
+      if (!latest.ok) throw new Error("latest.json: HTTP " + latest.status);
+      var commit = (await latest.json()).commit;
+      if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error("latest.json: no commit");
+      var base = mirror + commit + "/";
+      var page = await fetch(base + "index.html", { signal: controller.signal });
+      if (!page.ok) throw new Error("index.html: HTTP " + page.status);
+      return { base: base, html: await page.text() };
+    } finally {
+      clearTimeout(timer);
     }
   }
-  await Promise.all(Array.from({ length: workers }, worker));
-  var total = parts.reduce(function(sum, part) { return sum + part.length; }, 0);
-  var merged = new Uint8Array(total);
-  var offset = 0;
-  for (var j = 0; j < parts.length; j++) {
-    merged.set(parts[j], offset);
-    offset += parts[j].length;
-  }
-  return merged;
-}
-function brotliBlobUrl(uint8,filename){
-  var blob=new Blob([uint8],{type:'application/octet-stream'});
-  return URL.createObjectURL(blob)+'#'+encodeURIComponent(filename);
-}
-
-/* ── BUNDLE PRELOAD + FETCH INTERCEPT ─────────────────────── */
-async function preloadBundle() {
-  console.log('[Bundle] Downloading '+BUNDLE_PARTS+' parts...');
-  var bytes = await fetchParts(SA_CDN + "/" + BUNDLE_FILE, BUNDLE_PARTS);
-  var blob = new Blob([bytes], {type:'application/octet-stream'});
-  _bundleBlobUrl = URL.createObjectURL(blob);
-  console.log('[Bundle] Ready: '+bytes.length+' bytes');
-}
-
-/* fetch intercept — Unity bu dosyayi istediginde blob dondur */
-(function(){
-  var _orig = window.fetch.bind(window);
-  window.fetch = function(url, opts) {
-    var s = typeof url === 'string' ? url : (url && url.url) || String(url);
-    if (s.includes('maps_scenes_all_e9d2bb4a3c51b37856f2c025ca984631') && _bundleBlobUrl) {
-      console.log('[Bundle] fetch intercepted, serving blob');
-      return _orig(_bundleBlobUrl, opts);
-    }
-    return _orig(url, opts);
-  };
-  var _xOpen = XMLHttpRequest.prototype.open;
-  XMLHttpRequest.prototype.open = function(method, url, async, u, p) {
-    var s = typeof url === 'string' ? url : String(url);
-    if (s.includes('maps_scenes_all_e9d2bb4a3c51b37856f2c025ca984631') && _bundleBlobUrl) {
-      url = _bundleBlobUrl;
-    }
-    return _xOpen.call(this, method, url, async !== false, u, p);
-  };
-})();
-
-/* ── LOADER ───────────────────────────────────────────────── */
-var script=document.createElement("script");
-script.src=buildUrl+"/"+LOADER+".loader.js";
-script.onload=async function(){
   try {
-    // Los tres grupos son independientes: descargarlos a la vez reduce
-    // el tiempo de espera total sin aumentar el paralelismo por grupo.
-    var results = await Promise.all([
-      fetchParts(buildUrl + "/" + DATA_FILE + ".data.br", DATA_PARTS),
-      fetchParts(buildUrl + "/" + WASM_FILE + ".wasm.br", WASM_PARTS),
-      preloadBundle()
-    ]);
-    config.dataUrl = brotliBlobUrl(results[0], DATA_FILE + ".data.br");
-    config.codeUrl = brotliBlobUrl(results[1], WASM_FILE + ".wasm.br");
-  } catch(e){
-    console.error("[Truck Simulator] Download error:", e);
-    alert("Download error: " + e.message);
-    return;
+    var found = null, errors = [];
+    for (var i = 0; i < mirrors.length && !found; i++) {
+      try {
+        found = await release(mirrors[i], i === mirrors.length - 1);
+      } catch (error) {
+        errors.push(mirrors[i] + ": " + (error && error.message || error));
+      }
+    }
+    if (!found) throw new Error(errors.join("; "));
+    frame.srcdoc = found.html.replace(/<head>/i, function (head) {
+      return head + '<base href="' + found.base + '">';
+    });
+    frame.focus();
+  } catch (error) {
+    console.error("nitro.car did not load", error);
+    var note = document.createElement("p");
+    note.innerHTML = 'nitro.car could not load. Reload the page, or play at <a href="https://nitro.car/" target="_blank" rel="noopener">nitro.car</a>.';
+    document.body.replaceChild(note, frame);
+  }
+})();
+</script>
+<style>
+  /* Container: Top center, fixed, with overflow hidden */
+  #ad-container {
+    position: fixed;
+    top: 0; /* Üst kısma sabitlendi */
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(728px, calc(100% - 20px)); 
+    height: 90px;
+    background: rgba(0, 0, 0, 0.90);
+    display: none;
+    z-index: 99999;
+    border-radius: 0; 
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); /* Gölge yönü aşağı verildi */
+    box-sizing: border-box;
+    transition: transform 0.5s ease-in-out; 
   }
 
-  StartUnityInstance=function(){
-    createUnityInstance(canvas,config,function(progress){
-      spinner.style.display="none";
-      progressBarEmpty.style.display="";
-      progressBarFull.style.width=(100*Math.max(progress,0.05))+'%';
-    }).then(function(inst){
-      ygGameInstance=inst;
-      loadingCover.style.display="none";
-    }).catch(function(msg){console.error(msg);});
-  };
+  /* Slide-out animation */
+  #ad-container.hidden {
+    transform: translate(-50%, -100%); /* Yukarı doğru gizlenir */
+  }
 
-  InstallBlurFocusBlocker();
-  InitYSDK();
-  StartUnityInstance_IfUnloaded();
-};
+  #ad-iframe {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 745px; 
+    height: 90px; 
+    border: 0;
+    display: block;
+    overflow: hidden;
+    pointer-events: auto;
+    box-sizing: content-box;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  #ad-iframe::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 
-function StartUnityInstance_IfUnloaded(){
-  if(typeof StartUnityInstance==='function'&&spinner.style.display!=="none")
-    StartUnityInstance();
-}
-function IsLocalHost(){
-  try{
-    if(window.top!==window) return false;
-    var h=window.location.hostname;
-    return h==="localhost"||h==="127.0.0.1"||h.endsWith(".local");
-  }catch(e){return false;}
-}
-function YG2Instance(method,arg){
-  if(ygGameInstance==null) return;
-  var send=function(){
-    arg!==undefined
-      ?ygGameInstance.SendMessage('YG2Instance',method,arg)
-      :ygGameInstance.SendMessage('YG2Instance',method);
-  };
-  if(!initGame) setTimeout(send,100); else send();
-}
-function LogStyledMessage(msg){
-  console.log('%c'+msg,'color:#FFDF73;background-color:#454545');
-}
+  /* Close button with arrow */
+  #close-ad {
+    position: absolute;
+    bottom: 6px; /* Üst reklamda buton genellikle alt köşede daha erişilebilirdir, istersen top:6px yapabilirsin */
+    right: 8px;
+    background: #ff4d4d;
+    color: #fff;
+    border: none;
+    padding: 5px 9px;
+    font-size: 13px;
+    border-radius: 4px;
+    cursor: not-allowed;
+    opacity: 0.72;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+  }
+  #close-ad.enabled {
+    cursor: pointer;
+    opacity: 1;
+  }
+  #close-ad::before {
+    content: '↑'; /* Üst reklam için yukarı ok */
+    margin-right: 4px;
+  }
 
-/* ── SDK INIT ─────────────────────────────────────────────── */
-async function InitYSDK(){
-  try{
-    if(IsLocalHost()) return;
-    ysdk=await YaGames.init();
-    ysdk.on('game_api_pause',PauseCallback);
-    ysdk.on('game_api_resume',ResumeCallback);
-    await RequestingEnvironmentData(); LogStyledMessage('Init EnvirData ysdk');
-    await InitPlayer();                LogStyledMessage('Init Authorization ysdk');
-    await LoadCloud();                 LogStyledMessage('Init Storage ysdk');
-    await InitReview();                LogStyledMessage('Init Review ysdk');
-    await GetStats();                  LogStyledMessage('Init PlayerStats ysdk');
-    await InitPayments();              LogStyledMessage('Init Payments ysdk');
-    await InitGameLabel();             LogStyledMessage('Init GameLabel ysdk');
-    await GetFlags();                  LogStyledMessage('Init Flags ysdk');
-    initYSDK=true;
-    if(ygGameInstance!=null) ygGameInstance.SendMessage('YG2Instance','InitSDKComplete');
-    LogStyledMessage('Init YandexSDK Success');
-  }catch(e){console.error('CRASH Init SDK:',e);}
-  if(!IsLocalHost()&&!syncInit) StartUnityInstance_IfUnloaded();
-}
+  /* Right mask for scrollbar */
+  #ad-right-mask {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 12px;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.9));
+    z-index: 99999;
+  }
 
-function InitGame(){
-  initGame=true;
-  setTimeout(function(){if(isPausedGame) YG2Instance('SetPauseGame','true');},100);
-}
-LogStyledMessage('[PluginYG2 v2.008] [Build: 33] [Platform: YandexGames]');
+  /* Mobile adjustments */
+  @media (max-width: 440px) {
+    #ad-container {
+      width: calc(100% - 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 0;
+    }
+    #ad-iframe {
+      width: 728px;
+    }
+  }
+</style>
 
-/* ── ENVIRONMENT ──────────────────────────────────────────── */
-function RequestingEnvironmentData(){
-  return new Promise(function(resolve){
-    if(!ysdk){ Final(NO_DATA); return; }
-    try{
-      var ua=navigator.userAgent,browser;
-      if(ua.includes('YaBrowser')||ua.includes('YaSearchBrowser')) browser='Yandex';
-      else if(ua.includes('Opera')||ua.includes('OPR')) browser='Opera';
-      else if(ua.includes('Firefox')) browser='Firefox';
-      else if(ua.includes('MSIE')) browser='IE';
-      else if(ua.includes('Edge')) browser='Edge';
-      else if(ua.includes('Chrome')) browser='Chrome';
-      else if(ua.includes('Safari')) browser='Safari';
-      else browser='Other';
-      Final(JSON.stringify({
-        language:ysdk.environment.i18n.lang, domain:ysdk.environment.i18n.tld,
-        deviceType:ysdk.deviceInfo.type, isMobile:ysdk.deviceInfo.isMobile(),
-        isDesktop:ysdk.deviceInfo.isDesktop(), isTablet:ysdk.deviceInfo.isTablet(),
-        isTV:ysdk.deviceInfo.isTV(), appID:ysdk.environment.app.id,
-        browserLang:ysdk.environment.browser.lang, payload:ysdk.environment.payload,
-        platform:navigator.platform, browser:browser
-      }));
-    }catch(e){console.error(e);Final(NO_DATA);}
-    function Final(r){environmentData=r; YG2Instance('SetEnvirData',r); resolve(r);}
-  });
-}
+<div id="ad-container" aria-hidden="false" role="dialog" aria-label="Advertisement" style="display: block;">
+  <iframe id="ad-iframe" src="https://script.google.com/macros/s/AKfycbxLG5DHBe-sIbduDvwQZYJ3oaX_ha7rsvroprCFkQsnpZK_PEdipNia5ghxI_sdXYpv/exec" width="768px" height="95px" scrolling="no" frameborder="0" sandbox="allow-scripts allow-popups allow-same-origin"></iframe>
+  <button id="close-ad" disabled="">Close (7)</button>
+  <div id="ad-right-mask"></div>
+</div>
 
-/* ── PLAYER ───────────────────────────────────────────────── */
-async function InitPlayer(){
-  return new Promise(async function(resolve){
-    try{
-      if(!ysdk) return Final(NotAuthorized(false));
-      player=await ysdk.getPlayer();
-      if(!player.isAuthorized()) return Final(NotAuthorized());
-      return Final(JSON.stringify({
-        playerAuth:'resolved',playerName:player.getName(),
-        playerId:player.getUniqueID(),playerPhoto:player.getPhoto('medium'),
-        payingStatus:player.getPayingStatus()
-      }));
-    }catch(e){console.error(e);return Final(NotAuthorized(false));}
-    function Final(r){playerData=r; YG2Instance('SetAuth',r); resolve(r);}
-  });
-}
-function NotAuthorized(isInitSDK){
-  if(isInitSDK===undefined) isInitSDK=true;
-  return JSON.stringify({
-    playerAuth:'rejected',playerName:'unauthorized',
-    playerId:isInitSDK&&player?player.getUniqueID():'unauthorized',
-    playerPhoto:'no data',payingStatus:'unknown'
-  });
-}
-function OpenAuthDialog(){
-  if(!ysdk) return;
-  try{
-    ysdk.auth.openAuthDialog().then(function(){
-      InitPlayer().then(function(){YG2Instance('LoggedIn');});
-    });
-  }catch(e){console.error(e);}
-}
+<script>
+  (function () {
+    const showDelay = 2000; 
+    const countdownStart = 12; 
+    const reappearDelay = 150000; 
+    const adContainer = document.getElementById('ad-container');
+    const closeBtn = document.getElementById('close-ad');
 
-/* ── CLOUD SAVE ───────────────────────────────────────────── */
-function SaveCloud(jsonData,flush){
-  if(!player){console.error('No player');return;}
-  try{player.setData({saves:[jsonData]},flush);}catch(e){console.error(e);}
-}
-function LoadCloud(){
-  return new Promise(function(resolve){
-    if(!ysdk){Final(NO_DATA);return;}
-    try{
-      player.getData(["saves"]).then(function(data){
-        Final(data.saves?JSON.stringify(data.saves):NO_DATA);
-      }).catch(function(){console.error('Load Cloud Error!');Final(NO_DATA);});
-    }catch(e){console.error(e);Final(NO_DATA);}
-    function Final(r){cloudSaves=r;YG2Instance('SetLoadSaves',r);resolve(r);}
-  });
-}
+    function showAd() {
+      adContainer.style.display = 'block';
+      adContainer.classList.remove('hidden');
+      adContainer.setAttribute('aria-hidden', 'false');
 
-/* ── STATS ────────────────────────────────────────────────── */
-function GetStats(){
-  return new Promise(function(resolve){
-    if(!ysdk){Final(NO_DATA);return;}
-    try{
-      player.getStats().then(function(s){Final(JSON.stringify(s));})
-        .catch(function(e){console.error(e);Final(NO_DATA);});
-    }catch(e){console.error(e);Final(NO_DATA);}
-    function Final(r){statsSaves=r;YG2Instance('ReceiveStats',r);resolve(r);}
-  });
-}
-function SetStats(jsonStats){
-  if(!ysdk||!player){console.error('SetStats: not init');return;}
-  try{player.setStats(JSON.parse(jsonStats));}catch(e){console.error(e);}
-}
+      let timeLeft = countdownStart;
+      closeBtn.textContent = `Close (${timeLeft})`;
+      closeBtn.disabled = true;
+      closeBtn.classList.remove('enabled');
 
-/* ── ADS ──────────────────────────────────────────────────── */
-function StickyAdActivity(show){
-  try{
-    ysdk.adv.getBannerAdvStatus().then(function(d){
-      if(d.stickyAdvIsShowing){if(!show)ysdk.adv.hideBannerAdv();}
-      else if(show) ysdk.adv.showBannerAdv();
-    });
-  }catch(e){console.error(e);}
-}
-function RewardedAdvShow(id){
-  try{
-    ysdk.adv.showRewardedVideo({callbacks:{
-      onOpen:     function(){LogStyledMessage('Opened Rewarded Adv');YG2Instance('OpenRewardedAdv');},
-      onClose:    function(){LogStyledMessage('Closed Rewarded Adv'); YG2Instance('CloseRewardedAdv');FocusGame();},
-      onRewarded: function(){YG2Instance('RewardAdv',id);},
-      onError:    function(err){console.error(err);YG2Instance('ErrorRewardedAdv');}
-    }});
-  }catch(err){console.error('CRASH Rewarded:',err.message);}
-}
-function InterAdvShow(){
-  try{
-    if(!ysdk||nowFullAdOpen) return;
-    ysdk.adv.showFullscreenAdv({callbacks:{
-      onOpen:  function(){nowFullAdOpen=true;if(initGame)YG2Instance('OpenInterAdv');},
-      onClose: function(was){nowFullAdOpen=false;if(initGame)YG2Instance('CloseInterAdv',was?'true':'false');FocusGame();},
-      onError: function(e){console.error(e);nowFullAdOpen=false;YG2Instance('ErrorInterAdv');FocusGame();}
-    }});
-  }catch(e){console.error(e);}
-}
-
-/* ── REVIEW ───────────────────────────────────────────────── */
-function InitReview(){
-  return new Promise(function(resolve){
-    if(!ysdk){resolve('false');return;}
-    try{
-      ysdk.feedback.canReview().then(function(d){
-        if(d.value) reviewData='true';
-        resolve(d.value?'true':'false');
-      });
-    }catch(e){resolve('false');}
-  });
-}
-function Review(){
-  try{
-    ysdk.feedback.canReview().then(function(d){
-      if(d.value){
-        ysdk.feedback.requestReview().then(function(r){
-          YG2Instance('ReviewSent',r.feedbackSent?'true':'false');FocusGame();
-        });
-      }else FocusGame();
-    });
-  }catch(e){console.error(e);FocusGame();}
-}
-
-/* ── PAYMENTS ─────────────────────────────────────────────── */
-function InitPayments(){
-  return new Promise(function(resolve){
-    try{
-      if(!ysdk){Final(NO_DATA);return;}
-      ysdk.getPayments().then(function(_p){
-        payments=_p;
-        _p.getCatalog().then(function(products){
-          _p.getPurchases().then(function(purchases){
-            var ids=[],titles=[],descs=[],imgs=[],prices=[],pvals=[],codes=[],imgURLs=[],cons=[];
-            for(var i=0;i<products.length;i++){
-              ids[i]=products[i].id;titles[i]=products[i].title;
-              descs[i]=products[i].description;imgs[i]=products[i].imageURI;
-              prices[i]=products[i].price;pvals[i]=products[i].priceValue;
-              codes[i]=products[i].priceCurrencyCode;
-              imgURLs[i]=products[i].getPriceCurrencyImage("medium");
-              cons[i]=!purchases.some(function(p){return p.productID===ids[i];});
-            }
-            Final(JSON.stringify({id:ids,title:titles,description:descs,imageURI:imgs,
-              price:prices,priceValue:pvals,priceCurrencyCode:codes,
-              currencyImageURL:imgURLs,consumed:cons,language:ysdk.environment.i18n.lang}));
-          });
-        });
-      }).catch(function(){LogStyledMessage('Purchases not available');Final(NO_DATA);});
-    }catch(e){console.error(e);Final(NO_DATA);}
-    function Final(r){paymentsData=r;YG2Instance('PaymentsEntries',r);resolve(r);}
-  });
-}
-function BuyPayments(id){
-  try{
-    if(!payments){YG2Instance('OnPurchaseFailed',id);return;}
-    payments.purchase(id).then(function(){ConsumePurchase(id,true);FocusGame();})
-      .catch(function(e){console.error(e);YG2Instance('OnPurchaseFailed',id);FocusGame();});
-  }catch(e){console.error(e);YG2Instance('OnPurchaseFailed',id);FocusGame();}
-}
-function ConsumePurchase(id,ok){
-  try{
-    if(!payments) return;
-    payments.getPurchases().then(function(ps){
-      for(var i=0;i<ps.length;i++){
-        if(ps[i].productID===id){
-          payments.consumePurchase(ps[i].purchaseToken);
-          if(ok) YG2Instance('OnPurchaseSuccess',id);
+      const t = setInterval(() => {
+        timeLeft--;
+        if (timeLeft > 0) {
+          closeBtn.textContent = `Close (${timeLeft})`;
+        } else {
+          clearInterval(t);
+          closeBtn.disabled = false;
+          closeBtn.classList.add('enabled');
+          closeBtn.textContent = 'Close ↑';
         }
-      }
+      }, 1000);
+    }
+
+    setTimeout(showAd, showDelay);
+
+    closeBtn.addEventListener('click', () => {
+      if (closeBtn.disabled) return;
+      adContainer.classList.add('hidden');
+      adContainer.setAttribute('aria-hidden', 'true');
+      setTimeout(showAd, reappearDelay);
     });
-  }catch(e){console.error(e);}
-}
-
-/* ── GAME LABEL ───────────────────────────────────────────── */
-function InitGameLabel(){
-  return new Promise(function(resolve){
-    if(!ysdk){resolve('false');return;}
-    try{
-      ysdk.shortcut.canShowPrompt().then(function(p){
-        if(p.canShow){gameLabelData='true';resolve('true');}
-        else resolve('false');
-      });
-    }catch(e){console.error(e);resolve('false');}
-  });
-}
-function GameLabelShowDialog(){
-  try{
-    ysdk.shortcut.showPrompt().then(function(r){
-      YG2Instance(r.outcome==='accepted'?'OnGameLabelSuccess':'OnGameLabelFail');
-      FocusGame();
-    });
-  }catch(e){console.error(e);FocusGame();}
-}
-
-/* ── FLAGS ────────────────────────────────────────────────── */
-function GetFlags(){
-  return new Promise(function(resolve){
-    if(!ysdk){Final(NO_DATA);return;}
-    try{
-      ysdk.getFlags().then(function(flags){
-        var names=[],values=[];
-        for(var k in flags){if(flags.hasOwnProperty(k)){names.push(k);values.push(flags[k]);}}
-        Final(JSON.stringify({names:names,values:values}));
-      });
-    }catch(e){console.error(e);Final(NO_DATA);}
-    function Final(r){flasgsData=r;resolve(r);}
-  });
-}
-
-document.body.appendChild(script);
+  })();
 </script>
-
-</script>
-
-
 
 
 
 ]]&gt;</content>
-</moduleprefs></module><button style="position: fixed; top: 0px; left: 0px; width: 100%; height: 100%; z-index: 9999; background-color: rgba(0, 0, 0, 0); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; cursor: default;"></button></body></html>
+</moduleprefs></module></body></html>
