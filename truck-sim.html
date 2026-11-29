@@ -44,6 +44,8 @@ const bar=document.getElementById('unity-progress-bar-full');
 const message=document.getElementById('loading-message');
 const errorBox=document.getElementById('loading-error');
 let gameInstance=null, bundleBlobUrl=null, paused=false, visible=true;
+function LogStyledMessage(msg){console.log('%c'+msg,'color:#FFDF73;background-color:#454545');}
+window.LogStyledMessage=LogStyledMessage;
 function showError(err){
   console.error(err);
   errorBox.style.display='block';
@@ -70,8 +72,8 @@ async function fetchParts(base,count,label){
   for(const part of parts){merged.set(part,offset);offset+=part.length;}
   return merged;
 }
-function blobUrl(bytes,name){
-  return URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}))+'#'+encodeURIComponent(name);
+function blobUrl(bytes,name,type='application/octet-stream'){
+  return URL.createObjectURL(new Blob([bytes],{type}))+'#'+encodeURIComponent(name);
 }
 function installBundleIntercept(){
   const originalFetch=window.fetch.bind(window);
@@ -143,7 +145,7 @@ async function start(){
     const config={
       dataUrl:blobUrl(dataBytes,DATA+'.data.br'),
       frameworkUrl:BUILD+'/'+FRAMEWORK,
-      codeUrl:blobUrl(wasmBytes,WASM+'.wasm.br'),
+      codeUrl:blobUrl(wasmBytes,WASM+'.wasm.br','application/wasm'),
       streamingAssetsUrl:STREAM,
       companyName:'new',productName:'new',productVersion:'1'
     };
