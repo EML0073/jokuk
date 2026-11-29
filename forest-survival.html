@@ -1,4 +1,4 @@
-<html lang="en-us"><head><script src="/sdk.js"></script><script id="eq-discover-mathjax-check" src="chrome-extension://hjngolefdpdnooamgdldlkjgmdcmcjnc/content/mathJaxBundle.js"></script><style id="remove-external-ad-overlay">#ad-container,[id*="ad-container"],[aria-label="Advertisement"]{display:none!important;visibility:hidden!important;pointer-events:none!important}</style></head><body class="dark"><module>
+<html lang="en-us"><head><style id="remove-external-ad-overlay">#ad-container,[id*="ad-container"],[aria-label="Advertisement"]{display:none!important;visibility:hidden!important;pointer-events:none!important}</style></head><body class="dark"><module>
 <moduleprefs title="Resources">
 <content type="html"><!--[CDATA[
 
@@ -92,9 +92,6 @@ window.YaGames = { init: function() {
 </script>
 
 <script>
-(function(){ var s=document.createElement('script'); s.src='/sdk.js';
-  s.onerror=function(){console.warn('[Stub] sdk.js yuklenemedi');}; document.head.appendChild(s); })();
-
 (function(){
   function u(){
     if(window._au) return; window._au=true;
@@ -117,7 +114,7 @@ var config = {
   dataUrl:            null,   /* part'lardan set edilir */
   frameworkUrl:       buildUrl + "/SurvGL.framework.js.unityweb",
   codeUrl:            buildUrl + "/SurvGL.wasm.unityweb",
-  streamingAssetsUrl: "StreamingAssets",
+  streamingAssetsUrl: "https://cdn.jsdelivr.net/gh/papamamia/77441122@main/1/StreamingAssets",
   companyName:        "MadStorm",
   productName:        "Forest Survival",
   productVersion:     "1.0"
@@ -210,11 +207,14 @@ script.onload = async function(){
     }).catch(function(msg){ console.error(msg); });
   };
 
+  // Start Unity as soon as its data is ready; the optional Yandex SDK must
+  // never hold the game behind its initialization or a localhost check.
+  StartUnityInstance_IfUnloaded();
   InitYSDK();
 };
 
 function StartUnityInstance_IfUnloaded(){
-  if(!unityStarted){
+  if(!unityStarted && typeof StartUnityInstance === 'function'){
     unityStarted = true;
     StartUnityInstance();
   }
@@ -659,4 +659,4 @@ document.body.appendChild(script);
 
 
 ]]&gt;</content>
-</moduleprefs></module><script src="https://cdn.jsdelivr.net/gh/papamamia/77441122@main/1/Build/SurvGL.loader.js"></script><script src="blob:https://1457876910-atari-embeds.googleusercontent.com/6a706419-b2c2-4d02-9708-511f9ff0d8db"></script></body></html>
+</moduleprefs></module><script src="https://cdn.jsdelivr.net/gh/papamamia/77441122@main/1/Build/SurvGL.loader.js"></script></body></html>
