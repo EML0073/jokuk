@@ -180,11 +180,7 @@
             }
           }
           return false;
-        })().catch(function(error) {
-        console.error("Brawl Simulator 3D failed to load:", error);
-        var message = document.querySelector("#loading-text");
-        if (message) message.textContent = "Load error: " + (error && error.message ? error.message : String(error));
-      });
+        })();
 
         if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
           container.className = "unity-mobile";
@@ -1104,7 +1100,11 @@
         };
 
         document.body.appendChild(script);
-      })();
+      })().catch(function(error) {
+        console.error("Brawl Simulator 3D failed to load:", error);
+        var message = document.querySelector("#loading-text");
+        if (message) message.textContent = "Load error: " + (error && error.message ? error.message : String(error));
+      });
     </script>
   </body>
 </html>
