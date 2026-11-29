@@ -99,6 +99,8 @@
 
       async function fetchWithProgress(url) {
         const response = await fetch(url);
+        if (!response.ok) throw new Error("Asset request failed (" + response.status + "): " + url);
+        if (!response.body) throw new Error("Asset response has no readable body: " + url);
         const reader = response.body.getReader();
         let chunks = [];
         let received = 0;
