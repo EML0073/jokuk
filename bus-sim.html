@@ -226,8 +226,16 @@ async function fetchParts(baseUrl, partCount, label, startIndex, totalParts){
 var brotliDecoderPromise = null;
 async function brotliBlobUrl(uint8,filename){
   if(!brotliDecoderPromise){
-    brotliDecoderPromise = import("https://cdn.jsdelivr.net/npm/brotli-wasm@3.0.1/index.web.js")
-      .then(function(module){ return module.default; });
+    brotliDecoderPromise = import("https://esm.sh/brotli-wasm@3.0.1?bundle")
+      .then(function(module){
+        var api = module.default || module;
+        return Promise.resolve(api);
+      })
+      .catch(function(firstError){
+        console.warn("Primary Brotli module failed; trying jsDelivr:", firstError);
+        return import("https://cdn.jsdelivr.net/npm/brotli-wasm@3.0.1/index.web.js")
+          .then(function(module){ return Promise.resolve(module.default || module); });
+      });
   }
   var brotli = await brotliDecoderPromise;
   var decoded = brotli.decompress(uint8);
@@ -252,7 +260,16 @@ script.onload=async function(){
     config.codeUrl = decodedUrls[1];
     if(partLoaderText) partLoaderText.textContent = 'Starting game...';
     if(partLoaderSubtext) partLoaderSubtext.textContent = 'Almost ready.';
-  }catch(e){ alert("Download error: "+e.message); return; }
+  }catch(e){
+    console.error("Bus Simulator download/decompression failed:", e);
+    var detail = e && (e.stack || e.message) ? (e.stack || e.message) : "";
+    if (!detail) {
+      try { detail = JSON.stringify(e); } catch (_) {}
+    }
+    alert("Download error: " + (detail || String(e) || "Unknown error"));
+    if (partLoaderText) partLoaderText.textContent = "Download error: " + (e && e.message ? e.message : String(e));
+    return;
+  }
 
   StartUnityInstance=function(){
     createUnityInstance(canvas,config,function(progress){
