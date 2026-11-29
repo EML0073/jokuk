@@ -181,20 +181,7 @@ Element.prototype.requestPointerLock = async function() {
   try { (args[0]=args[0]||{}).unadjustedMovement=true; await oRPL.apply(this,args); } catch(e){ console.log(e); }
 };
 
-function InstallBlurFocusBlocker(){
-  if(!('onblur' in document)||window.blurFocusHandlersInstalled) return;
-  window.addEventListener('blur', function(){
-    var btn=document.createElement('button');
-    Object.assign(btn.style,{position:'fixed',top:'0',left:'0',width:'100%',height:'100%',
-      zIndex:'9999',backgroundColor:'rgba(0,0,0,0)',border:'none',cursor:'default'});
-    document.body.appendChild(btn);
-    window.addEventListener('focus', function rem(){
-      btn.parentNode&&btn.parentNode.removeChild(btn);
-      window.removeEventListener('focus',rem);
-    });
-  });
-  window.blurFocusHandlersInstalled=true;
-}
+// Removed the focus-blocking overlay: it could remain above the game iframe.
 
 function FocusGame(checkingPauseStatus){
   if(checkingPauseStatus===undefined) checkingPauseStatus=true;
@@ -268,8 +255,6 @@ script.onload=async function(){
       FocusGame();
     }).catch(function(msg){console.error(msg);});
   };
-
-  InstallBlurFocusBlocker();
   InitYSDK();
   StartUnityInstance_IfUnloaded();
 };
