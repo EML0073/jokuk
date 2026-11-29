@@ -277,7 +277,8 @@
                 // Fill Background [Build Modify]
               })
               .catch((message) => {
-                console.error(message);
+                console.error("Brawl Simulator Unity startup failed:", message);
+                if (loadingText) loadingText.textContent = "Unity error: " + (message && message.message ? message.message : String(message));
               });
           };
 
