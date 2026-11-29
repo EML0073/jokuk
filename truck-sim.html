@@ -46,9 +46,21 @@ const errorBox=document.getElementById('loading-error');
 let gameInstance=null, bundleBlobUrl=null, paused=false, visible=true;
 const NO_DATA='no data';
 var environmentData=NO_DATA;
+var playerData=NO_DATA;
+var cloudSaves=NO_DATA;
+var paymentsData=NO_DATA;
+var allGamesData=NO_DATA;
+var flagsData=NO_DATA;
+var flasgsData=NO_DATA;
+var reviewData='false';
 window.environmentData=environmentData;
-window.playerData=NO_DATA;
-window.cloudSaves=NO_DATA;
+window.playerData=playerData;
+window.cloudSaves=cloudSaves;
+window.paymentsData=paymentsData;
+window.allGamesData=allGamesData;
+window.flagsData=flagsData;
+window.flasgsData=flasgsData;
+window.reviewData=reviewData;
 function LogStyledMessage(msg){console.log('%c'+msg,'color:#FFDF73;background-color:#454545');}
 window.LogStyledMessage=LogStyledMessage;
 function showError(err){
@@ -130,7 +142,11 @@ function InitGame(){
   sendUnity('SetPauseGame','false');
 }
 function SaveCloud(){}
-function LoadCloud(){window.cloudSaves=NO_DATA;sendUnity('SetLoadSaves',NO_DATA);return Promise.resolve(NO_DATA);}
+function LoadCloud(){cloudSaves=window.cloudSaves=NO_DATA;sendUnity('SetLoadSaves',NO_DATA);return Promise.resolve(NO_DATA);}
+function InitPayments(){paymentsData=window.paymentsData=NO_DATA;return Promise.resolve(NO_DATA);}
+function InitReview(){reviewData=window.reviewData='false';return Promise.resolve('false');}
+function GetAllGames(){allGamesData=window.allGamesData=NO_DATA;return Promise.resolve(NO_DATA);}
+function GetFlags(){flagsData=window.flagsData=NO_DATA;flasgsData=window.flasgsData=NO_DATA;return Promise.resolve(NO_DATA);}
 function GetStats(){return Promise.resolve('no data');}
 function SetStats(){}
 function OpenAuthDialog(){}
