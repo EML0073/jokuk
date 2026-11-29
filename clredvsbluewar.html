@@ -137,6 +137,7 @@
         });
 
         let StartUnityInstance;
+        let unityStarted = false;
         let myGameInstance = null;
         let ysdk = null;
         let player = null;
@@ -160,13 +161,14 @@
                     console.error(message);
                 });
             };
-            if (LocalHost())
-                StartUnityInstance_IfUnloaded();
+            StartUnityInstance_IfUnloaded();
         };
 
         function StartUnityInstance_IfUnloaded() {
-            if (spinner.style.display !== "none")
+            if (typeof StartUnityInstance === "function" && !unityStarted) {
+                unityStarted = true;
                 StartUnityInstance();
+            }
         }
 
         function LocalHost() {
@@ -176,6 +178,7 @@
             else return false;
         }
 
+        // Fallback in case the loader callback is delayed; safe before loader is ready.
         setTimeout(StartUnityInstance_IfUnloaded, 5000);
 
         InitYSDK();
