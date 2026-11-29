@@ -1,24 +1,161 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Truck Simulator</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #000; }
-    #game { display: block; width: 100%; height: 100%; border: 0; background: #000; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Truck Simulator</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/createzalma6z/seyya774@8b855df/style.css">
+<style>
+*{box-sizing:border-box}
+html,body,#unity-container{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#000}
+#unity-container{position:fixed;inset:0}
+#unity-canvas{display:block;width:100%;height:100%;outline:0;background:#000}
+#loading-cover{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:5}
+#unity-loading-bar{width:min(360px,75vw);text-align:center}
+#unity-logo img{max-width:180px;max-height:100px;object-fit:contain}
+#unity-progress-bar-empty{height:8px;margin-top:22px;background:#333;border-radius:8px;overflow:hidden}
+#unity-progress-bar-full{height:100%;width:0;background:#fff;transition:width .15s}
+#loading-message{margin-top:14px;color:#ddd;font:14px Arial,sans-serif}
+#loading-error{display:none;position:fixed;left:5%;right:5%;bottom:20px;padding:12px;background:#321;color:#fff;font:14px Arial,sans-serif;z-index:10;white-space:pre-wrap}
+</style>
 </head>
 <body>
-  <iframe
-    id="game"
-    src="https://script.google.com/macros/s/AKfycbz1B34lAB7j_ItId5e8CkTZypwm_ERQAyJslnqwDXYR1yEi_puAI4zDojQtlmgqbDNxQA/exec"
-    title="Truck Simulator"
-    allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope"
-    allowfullscreen
-    referrerpolicy="strict-origin-when-cross-origin">
-  </iframe>
+<div id="unity-container"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+<div id="loading-cover"><div id="unity-loading-bar">
+<div id="unity-logo"><img src="https://cdn.jsdelivr.net/gh/createzalma6z/seyya774@8b855df/logo.png" onerror="this.style.display='none'"></div>
+<div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+<div id="loading-message">Loading game…</div>
+</div></div>
+<div id="loading-error"></div>
+<script>
+'use strict';
+const BUILD='https://cdn.jsdelivr.net/gh/createzalma6z/seyya774@8b855df/Build';
+const STREAM='https://cdn.jsdelivr.net/gh/createzalma6z/seyya774@8b855df/StreamingAssets';
+const DATA='6c509374483629809032989e00d92b66';
+const WASM='c899a09c58c9ae2b664cc63f354da807';
+const LOADER='f4a132285f3b5aeda3bf8f66bb4522ed';
+const FRAMEWORK='b300d4dc247078e48f3f810442a7133b.framework.js';
+const BUNDLE='aa/WebGL/maps_scenes_all_e9d2bb4a3c51b37856f2c025ca984631.bundle';
+const BUNDLE_PARTS=7, DATA_PARTS=7, WASM_PARTS=5;
+const canvas=document.getElementById('unity-canvas');
+const cover=document.getElementById('loading-cover');
+const bar=document.getElementById('unity-progress-bar-full');
+const message=document.getElementById('loading-message');
+const errorBox=document.getElementById('loading-error');
+let gameInstance=null, bundleBlobUrl=null, paused=false, visible=true;
+function showError(err){
+  console.error(err);
+  errorBox.style.display='block';
+  errorBox.textContent='Unable to load the game. Please reload the page.\n'+(err&&err.message||String(err));
+  message.textContent='Loading failed';
+}
+async function getPart(url){
+  let last;
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const response=await fetch(url,{cache:'force-cache'});
+      if(!response.ok) throw new Error('HTTP '+response.status+' for '+url);
+      return new Uint8Array(await response.arrayBuffer());
+    }catch(e){last=e;if(attempt<2) await new Promise(r=>setTimeout(r,500*(attempt+1)));}
+  }
+  throw last;
+}
+async function fetchParts(base,count,label){
+  message.textContent='Downloading '+label+'…';
+  const parts=await Promise.all(Array.from({length:count},(_,i)=>getPart(base+'.part'+i)));
+  const total=parts.reduce((n,p)=>n+p.length,0);
+  const merged=new Uint8Array(total);
+  let offset=0;
+  for(const part of parts){merged.set(part,offset);offset+=part.length;}
+  return merged;
+}
+function blobUrl(bytes,name){
+  return URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}))+'#'+encodeURIComponent(name);
+}
+function installBundleIntercept(){
+  const originalFetch=window.fetch.bind(window);
+  window.fetch=function(input,options){
+    const url=typeof input==='string'?input:(input&&input.url)||String(input);
+    if(bundleBlobUrl&&url.includes('maps_scenes_all_e9d2bb4a3c51b37856f2c025ca984631')) return originalFetch(bundleBlobUrl,options);
+    return originalFetch(input,options);
+  };
+  const originalOpen=XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open=function(method,url,async,user,password){
+    const target=String(url);
+    return originalOpen.call(this,method,bundleBlobUrl&&target.includes('maps_scenes_all_e9d2bb4a3c51b37856f2c025ca984631')?bundleBlobUrl:url,async!==false,user,password);
+  };
+}
+function sendUnity(method,arg){
+  if(!gameInstance)return;
+  try{arg===undefined?gameInstance.SendMessage('YG2Instance',method):gameInstance.SendMessage('YG2Instance',method,arg);}
+  catch(e){console.warn('Unity message failed:',method,e);}
+}
+function FocusGame(){if(!paused)canvas.focus();}
+function SetVisibility(value){
+  if(visible!==value){visible=value;sendUnity('SetFocusWindowGame',value?'true':'false');}
+}
+function PauseCallback(){paused=true;sendUnity('SetPauseGame','true');}
+function ResumeCallback(){paused=false;sendUnity('SetPauseGame','false');}
+function InitGame(){paused=false;sendUnity('SetPauseGame','false');}
+function SaveCloud(){}
+function LoadCloud(){return Promise.resolve('no data');}
+function GetStats(){return Promise.resolve('no data');}
+function SetStats(){}
+function OpenAuthDialog(){}
+function StickyAdActivity(){}
+function RewardedAdvShow(id){sendUnity('RewardAdv',id);sendUnity('CloseRewardedAdv');}
+function InterAdvShow(){sendUnity('CloseInterAdv','false');}
+function Review(){FocusGame();}
+function GameLabelShowDialog(){FocusGame();}
+function BuyPayments(id){sendUnity('OnPurchaseFailed',id);}
+function ConsumePurchase(){}
+window.YG2Instance=sendUnity;
+window.addEventListener('blur',()=>SetVisibility(false));
+window.addEventListener('focus',()=>SetVisibility(true));
+document.addEventListener('visibilitychange',()=>SetVisibility(!document.hidden));
+canvas.addEventListener('pointerdown',FocusGame);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+window.YaGames={init:async()=>({
+ environment:{app:{id:'0'},i18n:{lang:'en',tld:'com'},browser:{lang:'en'},payload:null},
+ deviceInfo:{type:/Android|iPhone|iPad/i.test(navigator.userAgent)?'mobile':'desktop',isMobile:()=>/Android|iPhone|iPad/i.test(navigator.userAgent),isDesktop:()=>true,isTablet:()=>false,isTV:()=>false},
+ screen:{fullscreen:{status:'off',request:()=>Promise.resolve(),exit:()=>Promise.resolve()}},
+ adv:{showFullscreenAdv:o=>o?.callbacks?.onClose?.(false),showRewardedVideo:o=>{o?.callbacks?.onOpen?.();o?.callbacks?.onRewarded?.();o?.callbacks?.onClose?.();},showBannerAdv(){},hideBannerAdv(){},getBannerAdvStatus:()=>Promise.resolve({stickyAdvIsShowing:false})},
+ auth:{openAuthDialog:()=>Promise.resolve()},feedback:{canReview:()=>Promise.resolve({value:false}),requestReview:()=>Promise.resolve({feedbackSent:false})},
+ shortcut:{canShowPrompt:()=>Promise.resolve({canShow:false}),showPrompt:()=>Promise.resolve({outcome:'rejected'})},
+ getPayments:()=>Promise.reject('Payments unavailable'),
+ getPlayer:async()=>({isAuthorized:()=>false,getMode:()=> 'lite',getName:()=>'',getUniqueID:()=> '0',getPhoto:()=>'',getPayingStatus:()=> 'unknown',setData:()=>Promise.resolve(),getData:()=>Promise.resolve({}),getStats:()=>Promise.resolve({}),setStats:()=>Promise.resolve()}),
+ getFlags:()=>Promise.resolve({}),serverTime:()=>Promise.resolve(Date.now()),on(){},
+ features:{LoadingAPI:{ready(){}},GameplayAPI:{start(){},stop(){}},GamesAPI:{getAllGames:()=>Promise.resolve({games:[],developerURL:''})}}
+})};
+async function start(){
+  try{
+    installBundleIntercept();
+    const loader=document.createElement('script');
+    loader.src=BUILD+'/'+LOADER+'.loader.js';
+    await new Promise((resolve,reject)=>{loader.onload=resolve;loader.onerror=()=>reject(new Error('Unity loader could not be downloaded'));document.head.appendChild(loader);});
+    const [dataBytes,wasmBytes,bundleBytes]=await Promise.all([
+      fetchParts(BUILD+'/'+DATA+'.data.br',DATA_PARTS,'game data'),
+      fetchParts(BUILD+'/'+WASM+'.wasm.br',WASM_PARTS,'game engine'),
+      fetchParts(STREAM+'/'+BUNDLE,BUNDLE_PARTS,'map data')
+    ]);
+    bundleBlobUrl=URL.createObjectURL(new Blob([bundleBytes],{type:'application/octet-stream'}));
+    const config={
+      dataUrl:blobUrl(dataBytes,DATA+'.data.br'),
+      frameworkUrl:BUILD+'/'+FRAMEWORK,
+      codeUrl:blobUrl(wasmBytes,WASM+'.wasm.br'),
+      streamingAssetsUrl:STREAM,
+      companyName:'new',productName:'new',productVersion:'1'
+    };
+    message.textContent='Starting game…';
+    gameInstance=await createUnityInstance(canvas,config,progress=>{
+      bar.style.width=(Math.max(0,Math.min(1,progress))*100)+'%';
+    });
+    cover.style.display='none';
+    FocusGame();
+  }catch(err){showError(err);}
+}
+start();
+</script>
 </body>
 </html>
