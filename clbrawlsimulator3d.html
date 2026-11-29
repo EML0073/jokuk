@@ -5,7 +5,7 @@
 <html lang="en-us">
   <head>
     <base
-      href="https://cdn.jsdelivr.net/gh/bubblfan/google-class@main/brawl-3d/"
+      href="https://cdn.jsdelivr.net/gh/genizy/google-class@main/brawl-3d/"
     />
     <meta charset="utf-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -277,7 +277,8 @@
 
           InitYSDK();
 
-          if (IsLocalHost() || syncInit) StartUnityInstance_IfUnloaded();
+          // Start Unity immediately; the Yandex SDK is optional outside its own platform.
+          StartUnityInstance_IfUnloaded();
         };
 
         window.StartUnityInstance_IfUnloaded = function () {
