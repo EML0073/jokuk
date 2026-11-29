@@ -44,6 +44,11 @@ const bar=document.getElementById('unity-progress-bar-full');
 const message=document.getElementById('loading-message');
 const errorBox=document.getElementById('loading-error');
 let gameInstance=null, bundleBlobUrl=null, paused=false, visible=true;
+const NO_DATA='no data';
+var environmentData=NO_DATA;
+window.environmentData=environmentData;
+window.playerData=NO_DATA;
+window.cloudSaves=NO_DATA;
 function LogStyledMessage(msg){console.log('%c'+msg,'color:#FFDF73;background-color:#454545');}
 window.LogStyledMessage=LogStyledMessage;
 function showError(err){
@@ -99,9 +104,33 @@ function SetVisibility(value){
 }
 function PauseCallback(){paused=true;sendUnity('SetPauseGame','true');}
 function ResumeCallback(){paused=false;sendUnity('SetPauseGame','false');}
-function InitGame(){paused=false;sendUnity('SetPauseGame','false');}
+function InitGame(){
+  paused=false;
+  const ua=navigator.userAgent;
+  const mobile=/Android|iPhone|iPad|iPod/i.test(ua);
+  let browser='Other';
+  if(/Edg\//.test(ua)) browser='Edge';
+  else if(/OPR\//.test(ua)||/Opera/.test(ua)) browser='Opera';
+  else if(/Firefox\//.test(ua)) browser='Firefox';
+  else if(/Chrome\//.test(ua)) browser='Chrome';
+  else if(/Safari\//.test(ua)) browser='Safari';
+  const lang=(navigator.language||'en').split('-')[0];
+  environmentData=JSON.stringify({
+    language:lang,domain:'com',deviceType:mobile?'mobile':'desktop',
+    isMobile:mobile,isDesktop:!mobile,isTablet:false,isTV:false,
+    appID:'local',browserLang:lang,payload:null,platform:navigator.platform,browser
+  });
+  window.environmentData=environmentData;
+  window.playerData=JSON.stringify({playerAuth:'rejected',playerName:'unauthorized',playerId:'unauthorized',playerPhoto:'no data',payingStatus:'unknown'});
+  window.cloudSaves=NO_DATA;
+  sendUnity('SetEnvirData',environmentData);
+  sendUnity('SetAuth',window.playerData);
+  sendUnity('SetLoadSaves',NO_DATA);
+  sendUnity('InitSDKComplete');
+  sendUnity('SetPauseGame','false');
+}
 function SaveCloud(){}
-function LoadCloud(){return Promise.resolve('no data');}
+function LoadCloud(){window.cloudSaves=NO_DATA;sendUnity('SetLoadSaves',NO_DATA);return Promise.resolve(NO_DATA);}
 function GetStats(){return Promise.resolve('no data');}
 function SetStats(){}
 function OpenAuthDialog(){}
