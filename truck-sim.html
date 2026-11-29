@@ -45,6 +45,9 @@ const message=document.getElementById('loading-message');
 const errorBox=document.getElementById('loading-error');
 let gameInstance=null, bundleBlobUrl=null, paused=false, visible=true;
 const NO_DATA='no data';
+// Minimal synchronous Yandex Games SDK facade: Unity calls ysdk before async SDK initialization.
+var ysdk={features:{LoadingAPI:{ready:function(){}},GameplayAPI:{start:function(){},stop:function(){}}}};
+window.ysdk=ysdk;
 var environmentData=NO_DATA;
 var playerData=NO_DATA;
 var cloudSaves=NO_DATA;
@@ -126,7 +129,7 @@ function InitGame(){
   else if(/Firefox\//.test(ua)) browser='Firefox';
   else if(/Chrome\//.test(ua)) browser='Chrome';
   else if(/Safari\//.test(ua)) browser='Safari';
-  const lang=(navigator.language||'en').split('-')[0];
+  const lang='en'; // Force a supported Latin-script locale; prevents Russian/Cyrillic fallback.
   environmentData=JSON.stringify({
     language:lang,domain:'com',deviceType:mobile?'mobile':'desktop',
     isMobile:mobile,isDesktop:!mobile,isTablet:false,isTV:false,
