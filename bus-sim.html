@@ -226,7 +226,7 @@ async function fetchParts(baseUrl, partCount, label, startIndex, totalParts){
 var brotliDecoderPromise = null;
 async function brotliBlobUrl(uint8,filename){
   if(!brotliDecoderPromise){
-    brotliDecoderPromise = import("https://unpkg.com/brotli-wasm@3.0.1/index.web.js?module")
+    brotliDecoderPromise = import("https://unpkg.com/brotli-wasm@3.0.2/index.web.js?module")
       .then(function(module){ return module.default; });
   }
   var brotli = await brotliDecoderPromise;
