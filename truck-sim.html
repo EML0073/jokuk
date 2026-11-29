@@ -201,15 +201,41 @@ function ResumeCallback(){ isPausedGame=false; YG2Instance('SetPauseGame','false
 
 /* ── PART INDIRME ─────────────────────────────────────────── */
 async function fetchParts(baseUrl, partCount) {
-  var parts=[];
-  for(var i=0;i<partCount;i++){
-    var r=await fetch(baseUrl+'.part'+i);
-    if(!r.ok) throw new Error('part'+i+': HTTP '+r.status);
-    parts.push(new Uint8Array(await r.arrayBuffer()));
+  var parts = new Array(partCount);
+  var next = 0;
+  var workerCount = Math.min(4, partCount);
+  async function downloadPart(index) {
+    var lastError;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        var response = await fetch(baseUrl + '.part' + index, { cache: 'force-cache' });
+        if (!response.ok) throw new Error('part' + index + ': HTTP ' + response.status);
+        parts[index] = new Uint8Array(await response.arrayBuffer());
+        return;
+      } catch (error) {
+        lastError = error;
+        if (attempt < 2) await new Promise(function(resolve) {
+          setTimeout(resolve, 400 * (attempt + 1));
+        });
+      }
+    }
+    throw lastError;
   }
-  var total=parts.reduce(function(s,p){return s+p.length;},0);
-  var merged=new Uint8Array(total); var off=0;
-  for(var j=0;j<parts.length;j++){merged.set(parts[j],off);off+=parts[j].length;}
+  async function worker() {
+    while (true) {
+      var index = next++;
+      if (index >= partCount) return;
+      await downloadPart(index);
+    }
+  }
+  await Promise.all(Array.from({ length: workerCount }, worker));
+  var total = parts.reduce(function(sum, part) { return sum + part.length; }, 0);
+  var merged = new Uint8Array(total);
+  var offset = 0;
+  for (var i = 0; i < parts.length; i++) {
+    merged.set(parts[i], offset);
+    offset += parts[i].length;
+  }
   return merged;
 }
 function brotliBlobUrl(uint8,filename){
@@ -252,12 +278,20 @@ var script=document.createElement("script");
 script.src=buildUrl+"/"+LOADER+".loader.js";
 script.onload=async function(){
   try {
-    var dataBytes=await fetchParts(buildUrl+"/"+DATA_FILE+".data.br", DATA_PARTS);
-    var wasmBytes=await fetchParts(buildUrl+"/"+WASM_FILE+".wasm.br", WASM_PARTS);
-    config.dataUrl = brotliBlobUrl(dataBytes, DATA_FILE+".data.br");
-    config.codeUrl = brotliBlobUrl(wasmBytes,  WASM_FILE+".wasm.br");
-    await preloadBundle();
-  } catch(e){ alert("Download error: "+e.message); return; }
+    var downloads = await Promise.all([
+      fetchParts(buildUrl + "/" + DATA_FILE + ".data.br", DATA_PARTS),
+      fetchParts(buildUrl + "/" + WASM_FILE + ".wasm.br", WASM_PARTS),
+      fetchParts(SA_CDN + "/" + BUNDLE_FILE, BUNDLE_PARTS)
+    ]);
+    config.dataUrl = brotliBlobUrl(downloads[0], DATA_FILE + ".data.br");
+    config.codeUrl = brotliBlobUrl(downloads[1], WASM_FILE + ".wasm.br");
+    _bundleBlobUrl = URL.createObjectURL(new Blob([downloads[2]], { type: "application/octet-stream" }));
+    console.log("[Unity] Data, WebAssembly and bundle downloaded.");
+  } catch(e) {
+    console.error("[Unity] Download error:", e);
+    alert("Download error: " + e.message);
+    return;
+  }
 
   StartUnityInstance=function(){
     createUnityInstance(canvas,config,function(progress){
@@ -561,127 +595,5 @@ function GetFlags(){
 
 document.body.appendChild(script);
 </script>
-<!-- Sticky Bottom Center Ad (728x90) with Smooth Slide-Out and Reappearance -->
-<style>
-  #ad-container {
-    position: fixed;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(728px, calc(100% - 20px));
-    height: 90px;
-    background: rgba(0, 0, 0, 0.90);
-    display: none;
-    z-index: 99999;
-    border-radius: 0;
-    overflow: hidden;
-    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.45);
-    box-sizing: border-box;
-    transition: transform 0.5s ease-in-out;
-  }
-  #ad-container.hidden {
-    transform: translate(-50%, 100%);
-  }
-  #ad-iframe {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 745px;
-    height: 90px;
-    border: 0;
-    display: block;
-    overflow: hidden;
-    pointer-events: auto;
-    box-sizing: content-box;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  #ad-iframe::-webkit-scrollbar { display: none; width: 0; height: 0; }
-  #close-ad {
-    position: absolute;
-    top: 6px;
-    right: 8px;
-    background: #ff4d4d;
-    color: #fff;
-    border: none;
-    padding: 5px 9px;
-    font-size: 13px;
-    border-radius: 4px;
-    cursor: not-allowed;
-    opacity: 0.72;
-    z-index: 100000;
-    display: flex;
-    align-items: center;
-  }
-  #close-ad.enabled { cursor: pointer; opacity: 1; }
-  #close-ad::before { content: '\2193'; margin-right: 4px; }
-  #ad-right-mask {
-    position: absolute;
-    top: 0; right: 0;
-    width: 12px; height: 100%;
-    pointer-events: none;
-    background: linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,0.9));
-    z-index: 99999;
-  }
-  @media (max-width: 440px) {
-    #ad-container { width: calc(100% - 12px); left: 50%; transform: translateX(-50%); }
-    #ad-iframe { width: 728px; }
-  }
-</style>
-
-<div id="ad-container" aria-hidden="false" role="dialog" aria-label="Advertisement" style="display: block;">
-  <iframe id="ad-iframe" src="https://script.google.com/macros/s/AKfycbxLG5DHBe-sIbduDvwQZYJ3oaX_ha7rsvroprCFkQsnpZK_PEdipNia5ghxI_sdXYpv/exec" width="768px" height="95px" scrolling="no" frameborder="0" sandbox="allow-scripts allow-popups allow-same-origin"></iframe>
-  <button id="close-ad" class="enabled">Close ↓</button>
-  <div id="ad-right-mask"></div>
-</div>
-
-<script>
-  (function () {
-    const showDelay = 2000;
-    const countdownStart = 12;
-    const reappearDelay = 150000;
-    const adContainer = document.getElementById('ad-container');
-    const closeBtn = document.getElementById('close-ad');
-
-    function showAd() {
-      adContainer.style.display = 'block';
-      adContainer.classList.remove('hidden');
-      adContainer.setAttribute('aria-hidden', 'false');
-      let timeLeft = countdownStart;
-      closeBtn.textContent = `Close (${timeLeft})`;
-      closeBtn.disabled = true;
-      closeBtn.classList.remove('enabled');
-      const t = setInterval(() => {
-        timeLeft--;
-        if (timeLeft > 0) {
-          closeBtn.textContent = `Close (${timeLeft})`;
-        } else {
-          clearInterval(t);
-          closeBtn.disabled = false;
-          closeBtn.classList.add('enabled');
-          closeBtn.textContent = 'Close ↓';
-        }
-      }, 1000);
-    }
-
-    setTimeout(showAd, showDelay);
-
-    closeBtn.addEventListener('click', () => {
-      if (closeBtn.disabled) return;
-      adContainer.classList.add('hidden');
-      adContainer.setAttribute('aria-hidden', 'true');
-      setTimeout(showAd, reappearDelay);
-    });
-  })();
-</script>
-
-
-
-
-
 ]]&gt;</content>
-</moduleprefs></module><script src="https://cdn.jsdelivr.net/gh/createzalma6z/seyya774@8b855df/Build/f4a132285f3b5aeda3bf8f66bb4522ed.loader.js"></script>
-          
-          
-        <script src="https://cdn.jsdelivr.net/gh/createzalma6z/seyya774@8b855df/Build/b300d4dc247078e48f3f810442a7133b.framework.js"></script><button style="position: fixed; top: 0px; left: 0px; width: 100%; height: 100%; z-index: 9999; background-color: rgba(0, 0, 0, 0); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; cursor: default;"></button></body></html>
+</moduleprefs></module></body></html>
