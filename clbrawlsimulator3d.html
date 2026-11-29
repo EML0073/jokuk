@@ -223,36 +223,7 @@
             }
           };
 
-        window.InstallBlurFocusBlocker = function () {
-          if (!("onblur" in document)) return;
-          if (window.blurFocusHandlersInstalled) return;
-
-          window.addEventListener("blur", function () {
-            let blockerButton = document.createElement("button");
-            blockerButton.style.position = "fixed";
-            blockerButton.style.top = "0";
-            blockerButton.style.left = "0";
-            blockerButton.style.width = "100%";
-            blockerButton.style.height = "100%";
-            blockerButton.style.zIndex = "9999";
-            blockerButton.style.backgroundColor = "rgba(0, 0, 0, 0)";
-            blockerButton.style.border = "none";
-            blockerButton.style.cursor = "default";
-
-            document.body.appendChild(blockerButton);
-
-            function removeBlocker() {
-              if (blockerButton && blockerButton.parentNode) {
-                blockerButton.parentNode.removeChild(blockerButton);
-              }
-              window.removeEventListener("focus", removeBlocker);
-            }
-
-            window.addEventListener("focus", removeBlocker);
-          });
-
-          window.blurFocusHandlersInstalled = true;
-        };
+        // Removed the focus-blocking overlay; it could cover the game canvas.
 
         window.FocusGame = function () {
           if (!isPausedGame) canvas.focus();
@@ -304,7 +275,6 @@
               });
           };
 
-          InstallBlurFocusBlocker();
           InitYSDK();
 
           if (IsLocalHost() || syncInit) StartUnityInstance_IfUnloaded();
