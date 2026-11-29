@@ -223,9 +223,16 @@ async function fetchParts(baseUrl, partCount, label, startIndex, totalParts){
   for(var j=0;j<parts.length;j++){merged.set(parts[j],off);off+=parts[j].length;}
   return merged;
 }
-function brotliBlobUrl(uint8,filename){
-  var blob=new Blob([uint8],{type:'application/octet-stream'});
-  return URL.createObjectURL(blob)+'#'+encodeURIComponent(filename);
+var brotliDecoderPromise = null;
+async function brotliBlobUrl(uint8,filename){
+  if(!brotliDecoderPromise){
+    brotliDecoderPromise = import("https://unpkg.com/brotli-wasm@3.0.1/index.web.js?module")
+      .then(function(module){ return module.default; });
+  }
+  var brotli = await brotliDecoderPromise;
+  var decoded = brotli.decompress(uint8);
+  var mime = filename.indexOf(".wasm") !== -1 ? "application/wasm" : "application/octet-stream";
+  return URL.createObjectURL(new Blob([decoded],{type:mime}));
 }
 
 var script=document.createElement("script");
@@ -237,8 +244,12 @@ script.onload=async function(){
     var dataBytes=await fetchParts(buildUrl+"/"+DATA_FILE+".data.br", DATA_PARTS, 'DATA', 0, totalDownloadParts);
     var wasmBytes=await fetchParts(buildUrl+"/"+WASM_FILE+".wasm.br", WASM_PARTS, 'WASM', DATA_PARTS, totalDownloadParts);
     updatePartProgress(totalDownloadParts, totalDownloadParts, 'Merging files');
-    config.dataUrl = brotliBlobUrl(dataBytes, DATA_FILE+".data.br");
-    config.codeUrl = brotliBlobUrl(wasmBytes,  WASM_FILE+".wasm.br");
+    var decodedUrls = await Promise.all([
+      brotliBlobUrl(dataBytes, DATA_FILE+".data.br"),
+      brotliBlobUrl(wasmBytes, WASM_FILE+".wasm.br")
+    ]);
+    config.dataUrl = decodedUrls[0];
+    config.codeUrl = decodedUrls[1];
     if(partLoaderText) partLoaderText.textContent = 'Starting game...';
     if(partLoaderSubtext) partLoaderSubtext.textContent = 'Almost ready.';
   }catch(e){ alert("Download error: "+e.message); return; }
