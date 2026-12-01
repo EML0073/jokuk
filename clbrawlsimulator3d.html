@@ -1,11 +1,10 @@
-<!doctype html>
 <!-- Ultimate Game Stash file-->
 <!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
 
 <html lang="en-us">
   <head>
     <base
-      href="https://cdn.jsdelivr.net/gh/genizy/google-class@main/brawl-3d/"
+      href="https://cdn.jsdelivr.net/gh/bubblfan/google-class@main/brawl-3d/"
     />
     <meta charset="utf-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -99,8 +98,6 @@
 
       async function fetchWithProgress(url) {
         const response = await fetch(url);
-        if (!response.ok) throw new Error("Asset request failed (" + response.status + "): " + url);
-        if (!response.body) throw new Error("Asset response has no readable body: " + url);
         const reader = response.body.getReader();
         let chunks = [];
         let received = 0;
@@ -225,7 +222,36 @@
             }
           };
 
-        // Removed the focus-blocking overlay; it could cover the game canvas.
+        window.InstallBlurFocusBlocker = function () {
+          if (!("onblur" in document)) return;
+          if (window.blurFocusHandlersInstalled) return;
+
+          window.addEventListener("blur", function () {
+            let blockerButton = document.createElement("button");
+            blockerButton.style.position = "fixed";
+            blockerButton.style.top = "0";
+            blockerButton.style.left = "0";
+            blockerButton.style.width = "100%";
+            blockerButton.style.height = "100%";
+            blockerButton.style.zIndex = "9999";
+            blockerButton.style.backgroundColor = "rgba(0, 0, 0, 0)";
+            blockerButton.style.border = "none";
+            blockerButton.style.cursor = "default";
+
+            document.body.appendChild(blockerButton);
+
+            function removeBlocker() {
+              if (blockerButton && blockerButton.parentNode) {
+                blockerButton.parentNode.removeChild(blockerButton);
+              }
+              window.removeEventListener("focus", removeBlocker);
+            }
+
+            window.addEventListener("focus", removeBlocker);
+          });
+
+          window.blurFocusHandlersInstalled = true;
+        };
 
         window.FocusGame = function () {
           if (!isPausedGame) canvas.focus();
@@ -273,15 +299,14 @@
                 // Fill Background [Build Modify]
               })
               .catch((message) => {
-                console.error("Brawl Simulator Unity startup failed:", message);
-                if (loadingText) loadingText.textContent = "Unity error: " + (message && message.message ? message.message : String(message));
+                console.error(message);
               });
           };
 
+          InstallBlurFocusBlocker();
           InitYSDK();
 
-          // Start Unity immediately; the Yandex SDK is optional outside its own platform.
-          StartUnityInstance_IfUnloaded();
+          if (IsLocalHost() || syncInit) StartUnityInstance_IfUnloaded();
         };
 
         window.StartUnityInstance_IfUnloaded = function () {
@@ -1100,11 +1125,7 @@
         };
 
         document.body.appendChild(script);
-      })().catch(function(error) {
-        console.error("Brawl Simulator 3D failed to load:", error);
-        var message = document.querySelector("#loading-text");
-        if (message) message.textContent = "Load error: " + (error && error.message ? error.message : String(error));
-      });
+      })();
     </script>
   </body>
 </html>
