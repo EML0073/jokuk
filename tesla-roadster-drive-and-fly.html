@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#080b10">
+  <title>Tesla Roadster · Drive and Fly</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080b10}
+    #game{position:fixed;inset:0;width:100%;height:100%;border:0;background:#080b10}
+    #fallback{position:fixed;inset:0;display:grid;place-content:center;gap:12px;padding:24px;text-align:center;color:#fff;font:15px system-ui,sans-serif;background:#080b10}
+    #fallback a{color:#8ee6ae}
+    .hidden{display:none!important}
+  </style>
+</head>
+<body>
+  <iframe id="game" src="https://tesla-roadster-drive-and-fly.mindblown.ai/" title="Tesla Roadster · Drive and Fly" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <div id="fallback" class="hidden">
+    <strong>Could not load Tesla Roadster.</strong>
+    <span>Open the game in a new tab instead.</span>
+    <a href="https://tesla-roadster-drive-and-fly.mindblown.ai/" target="_blank" rel="noopener">Open Tesla Roadster</a>
+  </div>
+  <script>
+    const frame=document.getElementById('game');
+    frame.addEventListener('error',()=>document.getElementById('fallback').classList.remove('hidden'));
+    window.setTimeout(()=>{
+      try{if(!frame.contentWindow||frame.contentWindow.location.href==='about:blank')document.getElementById('fallback').classList.remove('hidden')}catch(e){}
+    },12000);
+  </script>
+</body>
+</html>
