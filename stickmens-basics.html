@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Stickmens Basics</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080808}
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;background:#080808}
+#fallback{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;color:#fff;text-align:center;font:16px system-ui;background:#080808}
+#fallback a{color:#8ab4ff}
+</style>
+</head>
+<body>
+<iframe id="game" src="https://profilethings.itch.io/stickmens-basics?embed=1" title="Stickmens Basics" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div id="fallback">If the game does not load embedded, <a href="https://profilethings.itch.io/stickmens-basics" target="_blank" rel="noopener">open Stickmens Basics on itch.io</a>.</div>
+<script>
+const frame=document.getElementById('game');
+let timer=setTimeout(()=>{document.getElementById('fallback').style.display='flex'},12000);
+frame.addEventListener('load',()=>clearTimeout(timer));
+</script>
+</body>
+</html>
