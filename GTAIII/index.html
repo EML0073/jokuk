@@ -66,7 +66,7 @@
       const status = document.getElementById("status");
       const progress = document.getElementById("load-progress");
       const canvas = document.getElementById("canvas");
-      const BUILD = "iii-re3dos42";
+      const BUILD = "iii-re3dos43";
       /* Bump only when game.data itself is repacked. */
       const DATA_VER = "data-20261115";
       const IMG = "/gamefiles/models/gta3.img";
@@ -722,6 +722,10 @@
       const startEngine = function () {
         downloadGameData().then(function (data) {
           if (data) {
+            /* Expose the assembled package explicitly before game.js executes.
+               Its generated loader can consume this even if Module's callback
+               is replaced or captured by the engine bootstrap. */
+            window.__GTA3_PRELOADED_DATA = data;
             let pending = data;
             window.Module.getPreloadedPackage = function () {
               const out = pending;
