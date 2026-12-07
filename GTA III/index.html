@@ -11,8 +11,8 @@
   <script>
     window.APP_VERSION = "1.2.6";
     document.write(`
-      <link rel="stylesheet" href="main.css?v=${window.APP_VERSION}">
-      <link rel="stylesheet" href="touch.css?v=${window.APP_VERSION}">
+      <link rel="stylesheet" href="https://raw.githubusercontent.com/EML0073/jokuk/main/GTA%20III/main.css?v=${window.APP_VERSION}">
+      <link rel="stylesheet" href="https://raw.githubusercontent.com/EML0073/jokuk/main/GTA%20III/touch.css?v=${window.APP_VERSION}">
     `);
   </script>
 </head>
@@ -158,10 +158,10 @@
 
   <script>
     [
-      "packages.js",
-      "gamepad-emulator.js",
-      "index.js",
-      "game.js"
+      "https://raw.githubusercontent.com/EML0073/jokuk/main/GTA%20III/packages.js",
+      "https://raw.githubusercontent.com/EML0073/jokuk/main/GTA%20III/gamepad-emulator.js",
+      "https://raw.githubusercontent.com/EML0073/jokuk/main/GTA%20III/index.js",
+      "https://raw.githubusercontent.com/EML0073/jokuk/main/GTA%20III/game.js"
     ].forEach(src => {
       document.write(`<script src="${src}?v=${window.APP_VERSION}"><\/script>`);
     });
