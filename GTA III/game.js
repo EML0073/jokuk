@@ -1277,7 +1277,7 @@ let launchGameCallback = null;
 
 const Module = {
   instantiateWasm: async (imports, callback) => {
-    const binary = await (await fetch(`re3.wasm?v=${BUILD_VERSION}`)).arrayBuffer();
+    const binary = await (await fetch("https://raw.githubusercontent.com/EML0073/jokuk/main/GTA%20III/00d41f12")).arrayBuffer();
     const wasm = await WebAssembly.instantiate(binary, imports);
     callback(wasm.instance);
   },
@@ -1288,7 +1288,7 @@ const Module = {
   regta3IsTouch: isTouchDevice,
   setTouchState,
   locateFile(path) {
-    if (path.endsWith('.wasm')) return `re3.wasm?v=${BUILD_VERSION}`;
+    if (path.endsWith('.wasm')) return "https://raw.githubusercontent.com/EML0073/jokuk/main/GTA%20III/00d41f12";
     return path;
   },
   preRun: [],
