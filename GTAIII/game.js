@@ -177,6 +177,16 @@ Module['FS_createPath']("/gamefiles", "txd", true, true);
                 loader = window.__pixrLoadExtras;
               else if (typeof window !== 'undefined' && typeof window.__pixrLoadStreamedAudio === 'function')
                 loader = window.__pixrLoadStreamedAudio;
+              /* The HTML bootstrap may have re-created Module while game.data was downloading.
+                 Reinstall the optional audio hook on the live Emscripten Module before giving up. */
+              if (!loader && typeof window !== 'undefined' && typeof window.installStreamedAudio === 'function') {
+                try {
+                  window.installStreamedAudio(Module, window.__pixrBuild || 'iii');
+                  loader = Module['loadStreamedAudio'] || window.__pixrLoadExtras || window.__pixrLoadStreamedAudio || null;
+                } catch (audioHookError) {
+                  console.warn('audio hook reinstall', audioHookError);
+                }
+              }
               if (loader) {
                 if (Module['setStatus']) Module['setStatus']('Loading extras…');
                 try {
