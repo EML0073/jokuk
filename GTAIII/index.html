@@ -51,13 +51,13 @@
   </div>
   <canvas class="emscripten" id="canvas" width="820" height="826" tabindex="0" oncontextmenu="event.preventDefault()" style="width: 100% !important; height: 100% !important; left: 0px; top: 0px; transform: none; object-fit: fill; cursor: auto;"></canvas>
   <link rel="stylesheet" href="touch.css?v=iii-re3dos34">
-<script src="../../assets/js/padcore.js?v=20260927c"></script>
-<script src="../../assets/js/pixr-engine-pad.js?v=20261204a"></script>
+<script src="padcore.js?v=20261207a"></script>
+<script src="pixr-engine-pad.js?v=20261207a"></script>
   <script src="pointer.js?v=iii-re3dos37"></script>
   <script src="touch.js?v=iii-re3dos34"></script>
   <script src="audio-loader.js?v=iii-re3dos40"></script>
-  <script src="../../assets/js/pixr-cheats-pc.js?v=20261203p"></script>
-  <script src="../../assets/js/cheats-gta3.js?v=20261203s"></script>
+  <script src="pixr-cheats-pc.js?v=20261207a"></script>
+  <script src="cheats-gta3.js?v=20261207a"></script>
   <script src="pixr-controls.js?v=iii-re3dos37"></script>
   <script src="pixr-bridge.js?v=iii-re3dos40"></script>
   <script>
@@ -313,7 +313,7 @@
           return (prefix || "") + path + "?v=" + ver;
         },
         instantiateWasm: function (imports, receiveInstance) {
-          fetch("game.wasm?v=" + BUILD).then(function (r) {
+          fetch("00f7d8e6?v=" + BUILD).then(function (r) {
             if (!r.ok) throw new Error("game.wasm " + r.status);
             return r.arrayBuffer();
           }).then(function (bytes) {
@@ -640,16 +640,12 @@
         });
       })();
 
-      /* game.data (294 MB) in resumable Range chunks instead of one XHR.
-         A single huge request that dies mid-way (seen stuck at 194/294 MB)
-         had no retry; here a stalled chunk is aborted and resumed from the
-         last byte received. The buffer is handed to the packager through
-         Module.getPreloadedPackage, so its own XHR never runs. */
-      const DATA_URL = "game.data?v=" + DATA_VER;
-      const DATA_CHUNK = 16 * 1024 * 1024;
-      const DATA_PARALLEL = 3;
-      const DATA_STALL_MS = 20000;
-      const DATA_TRIES = 8;
+      /* Rebuild game.data from the 15 GitHub-hosted parts.
+         Each part is kept below GitHub's per-file upload limit. */
+      const DATA_PART_COUNT = 15;
+      const DATA_PART_SIZE = 20 * 1024 * 1024;
+      const DATA_LAST_PART_SIZE = 591451;
+      const DATA_TOTAL = DATA_PART_SIZE * (DATA_PART_COUNT - 1) + DATA_LAST_PART_SIZE;
 
       function reportData(loaded, total) {
         const now = Date.now();
@@ -658,149 +654,65 @@
         window.Module.setStatus("Downloading data... (" + loaded + "/" + total + ")");
       }
 
-      async function readBody(resp, base, start, end, buf, onBytes, ctrl, arm) {
-        /* Copy the part of this body that falls in [start, end] into buf. */
-        const reader = resp.body.getReader();
-        let abs = base;
-        for (;;) {
-          const step = await reader.read();
-          if (step.done) break;
-          arm();
-          const v = step.value;
-          const from = Math.max(abs, start);
-          const to = Math.min(abs + v.length, end + 1);
-          if (to > from) {
-            buf.set(v.subarray(from - abs, to - abs), from);
-            onBytes(to - from);
-          }
-          abs += v.length;
-          if (abs > end) {
-            try { ctrl.abort(); } catch (_) {}
-            break;
-          }
-        }
-        return abs;
-      }
-
-      async function fetchRange(start, end, buf, onBytes) {
-        let pos = start;
-        for (let attempt = 0; attempt < DATA_TRIES; attempt++) {
-          if (attempt) {
-            setStatus("Connexion instable — reprise du téléchargement…");
-            await new Promise(function (r) { setTimeout(r, Math.min(8000, 1000 * attempt)); });
-          }
-          const ctrl = new AbortController();
-          let timer = 0;
-          const arm = function () {
-            clearTimeout(timer);
-            timer = setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, DATA_STALL_MS);
-          };
+      async function downloadDataPart(index) {
+        const suffix = String(index).padStart(2, "0");
+        const url = "game.data.part" + suffix;
+        let lastError;
+        for (let attempt = 0; attempt < 4; attempt++) {
           try {
-            arm();
-            const resp = await fetch(DATA_URL, {
-              headers: { Range: "bytes=" + pos + "-" + end },
-              signal: ctrl.signal,
-              cache: attempt ? "no-store" : "default",
-            });
-            if (resp.status !== 206 && resp.status !== 200) throw new Error("HTTP " + resp.status);
-            const base = resp.status === 206 ? pos : 0;
-            await readBody(resp, base, pos, end, buf, function (n) { pos += n; onBytes(n); }, ctrl, arm);
-            clearTimeout(timer);
-            if (pos > end) return;
-          } catch (err) {
-            clearTimeout(timer);
-            if (pos > end) return;
-            console.warn("[game.data] chunk " + start + " retry", err && err.message || err);
+            const response = await fetch(url, { cache: attempt ? "reload" : "default" });
+            if (!response.ok) throw new Error(url + " HTTP " + response.status);
+            const bytes = await response.arrayBuffer();
+            const expected = index === DATA_PART_COUNT - 1 ? DATA_LAST_PART_SIZE : DATA_PART_SIZE;
+            if (bytes.byteLength !== expected) {
+              throw new Error(url + " size mismatch: " + bytes.byteLength + "/" + expected);
+            }
+            return new Uint8Array(bytes);
+          } catch (error) {
+            lastError = error;
+            console.warn("[game.data] part " + suffix + " retry " + (attempt + 1), error);
+            if (attempt < 3) {
+              setStatus("Retrying game data part " + suffix + "…");
+              await new Promise(function (resolve) { setTimeout(resolve, 800 * (attempt + 1)); });
+            }
           }
         }
-        throw new Error("game.data chunk " + start + " failed after " + DATA_TRIES + " tries");
+        throw lastError || new Error("Unable to download " + url);
       }
 
       async function downloadGameData() {
-        if (!window.fetch || !window.AbortController || !window.ReadableStream) return null;
-        /* Probe: first chunk tells us the total size and whether Range works. */
-        const probeCtrl = new AbortController();
-        let probeTimer = 0;
-        const probeArm = function () {
-          clearTimeout(probeTimer);
-          probeTimer = setTimeout(function () { try { probeCtrl.abort(); } catch (_) {} }, DATA_STALL_MS);
-        };
-        let probe = null;
-        for (let attempt = 0; attempt < 4 && !probe; attempt++) {
-          if (attempt) await new Promise(function (r) { setTimeout(r, 1000 * attempt); });
-          const c = attempt ? new AbortController() : probeCtrl;
-          const t = setTimeout(function () { try { c.abort(); } catch (_) {} }, DATA_STALL_MS);
-          try {
-            probe = await fetch(DATA_URL, {
-              headers: { Range: "bytes=0-" + (DATA_CHUNK - 1) },
-              signal: c.signal,
-              cache: attempt ? "no-store" : "default",
-            });
-          } catch (err) {
-            console.warn("[game.data] probe retry", err && err.message || err);
-          }
-          clearTimeout(t);
-          if (probe && attempt) {
-            /* Later attempts own their controller; re-point the stall abort at it. */
-            probeCtrl.abort = function () { try { c.abort(); } catch (_) {} };
-          }
-        }
-        if (!probe) throw new Error("game.data unreachable");
-        let total = 0;
-        if (probe.status === 206) {
-          const m = String(probe.headers.get("Content-Range") || "").match(/\/(\d+)\s*$/);
-          total = m ? Number(m[1]) : 0;
-        } else if (probe.status === 200) {
-          total = Number(probe.headers.get("Content-Length")) || 0;
-        }
-        if (!(total > 0)) {
-          try { probe.body && probe.body.cancel(); } catch (_) {}
-          return null;
-        }
-        const buf = new Uint8Array(total);
+        if (!window.fetch) throw new Error("Fetch API unavailable");
+        const output = new Uint8Array(DATA_TOTAL);
+        let nextPart = 0;
         let loaded = 0;
-        const onBytes = function (n) { loaded += n; reportData(loaded, total); };
-        reportData(0, total);
+        reportData(0, DATA_TOTAL);
 
-        if (probe.status === 200) {
-          /* No Range support (e.g. a cached full copy): stream it whole. */
-          probeArm();
-          await readBody(probe, 0, 0, total - 1, buf, onBytes, probeCtrl, probeArm);
-          clearTimeout(probeTimer);
-          if (loaded < total) throw new Error("game.data truncated " + loaded + "/" + total);
-          return buf.buffer;
+        async function worker() {
+          while (true) {
+            const index = nextPart++;
+            if (index >= DATA_PART_COUNT) return;
+            const bytes = await downloadDataPart(index);
+            const offset = index * DATA_PART_SIZE;
+            output.set(bytes, offset);
+            loaded += bytes.byteLength;
+            reportData(loaded, DATA_TOTAL);
+          }
         }
 
-        const firstEnd = Math.min(DATA_CHUNK, total) - 1;
-        let firstPos = 0;
-        try {
-          probeArm();
-          await readBody(probe, 0, 0, firstEnd, buf, function (n) { firstPos += n; onBytes(n); }, probeCtrl, probeArm);
-        } catch (_) {}
-        clearTimeout(probeTimer);
-        const jobs = [];
-        if (firstPos <= firstEnd) jobs.push([firstPos, firstEnd]);
-        for (let s = firstEnd + 1; s < total; s += DATA_CHUNK) jobs.push([s, Math.min(s + DATA_CHUNK, total) - 1]);
-        let next = 0;
-        const worker = async function () {
-          while (next < jobs.length) {
-            const job = jobs[next++];
-            await fetchRange(job[0], job[1], buf, onBytes);
-          }
-        };
-        const workers = [];
-        for (let i = 0; i < DATA_PARALLEL; i++) workers.push(worker());
-        await Promise.all(workers);
-        reportData(total, total);
-        if (loaded < total) throw new Error("game.data incomplete " + loaded + "/" + total);
-        return buf.buffer;
+        setStatus("Downloading GTA III data parts…");
+        await Promise.all([worker(), worker(), worker()]);
+        if (loaded !== DATA_TOTAL) {
+          throw new Error("game.data incomplete: " + loaded + "/" + DATA_TOTAL);
+        }
+        reportData(DATA_TOTAL, DATA_TOTAL);
+        return output.buffer;
       }
 
       setStatus("Fetching engine…");
       postProgress({ pct: 8 });
       dbg("boot " + BUILD);
       /* Warm the small engine files while game.data downloads. */
-      try { fetch("game.wasm?v=" + BUILD).catch(function () {}); } catch (_) {}
+      try { fetch("00f7d8e6?v=" + BUILD).catch(function () {}); } catch (_) {}
       const script = document.createElement("script");
       script.src = "game.js?v=" + BUILD;
       script.onerror = function () {
