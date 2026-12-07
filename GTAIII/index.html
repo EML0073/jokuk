@@ -722,6 +722,7 @@
         if (!window.fetch) throw new Error("Fetch API unavailable");
         const output = new Uint8Array(DATA_TOTAL);
         let nextPart = 0;
+        let completedBytes = 0;
         const partProgress = new Array(DATA_PART_COUNT).fill(0);
         function updateProgress(index, received) {
           partProgress[index] = received;
@@ -740,18 +741,15 @@
             });
             const offset = index * DATA_PART_SIZE;
             output.set(bytes, offset);
+            completedBytes += bytes.byteLength;
             updateProgress(index, bytes.byteLength);
           }
         }
 
         setStatus("Downloading GTA III data parts…");
         await Promise.all([worker(), worker(), worker()]);
-        let assembled = 0;
-        for (let i = 0; i < DATA_PART_COUNT; i++) {
-          assembled += i === DATA_PART_COUNT - 1 ? DATA_LAST_PART_SIZE : DATA_PART_SIZE;
-        }
-        if (assembled !== DATA_TOTAL) {
-          throw new Error("game.data incomplete: " + assembled + "/" + DATA_TOTAL);
+        if (completedBytes !== DATA_TOTAL) {
+          throw new Error("game.data incomplete: " + completedBytes + "/" + DATA_TOTAL);
         }
         reportData(DATA_TOTAL, DATA_TOTAL);
         return output.buffer;
