@@ -656,7 +656,7 @@
 
       async function downloadDataPart(index, onProgress) {
         const suffix = String(index).padStart(2, "0");
-        const url = "game.data.part" + suffix;
+        const url = "https://raw.githubusercontent.com/EML0073/jokuk/main/GTAIII/game.data.part" + suffix + "?v=" + BUILD;
         const expected = index === DATA_PART_COUNT - 1 ? DATA_LAST_PART_SIZE : DATA_PART_SIZE;
         let lastError;
         for (let attempt = 0; attempt < 4; attempt++) {
