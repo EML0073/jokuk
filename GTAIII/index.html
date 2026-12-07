@@ -728,7 +728,9 @@
           partProgress[index] = received;
           let loaded = 0;
           for (let i = 0; i < partProgress.length; i++) loaded += partProgress[i];
-          reportData(Math.min(loaded, DATA_TOTAL), DATA_TOTAL);
+          const safeLoaded = Math.min(loaded, DATA_TOTAL);
+          reportData(safeLoaded, DATA_TOTAL);
+          setStatus("Downloading game.data " + Math.floor(safeLoaded * 100 / DATA_TOTAL) + "% (" + (safeLoaded / 1048576).toFixed(1) + " / " + (DATA_TOTAL / 1048576).toFixed(1) + " MB)");
         }
         reportData(0, DATA_TOTAL);
 
@@ -747,7 +749,9 @@
         }
 
         setStatus("Downloading GTA III data parts…");
-        await Promise.all([worker(), worker(), worker()]);
+        /* Download sequentially: three simultaneous 20 MiB raw-GitHub streams
+           can stall on some browsers/networks while all report partial progress. */
+        await worker();
         if (completedBytes !== DATA_TOTAL) {
           throw new Error("game.data incomplete: " + completedBytes + "/" + DATA_TOTAL);
         }
