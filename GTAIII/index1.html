@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>GTA III — re3DOS (Pixr offline)</title>
+  <style>
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; width: 100dvw;
+      background: #000; overflow: hidden;
+    }
+    #canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
+      outline: none;
+      touch-action: none;
+      background: #000;
+      object-fit: fill;
+    }
+    #boot {
+      position: fixed; inset: 0; z-index: 400;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; color: #ccc; font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace;
+      background: #000;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    #boot.hidden { display: none; }
+    #boot.fail #status { color: #f66; }
+    #status {
+      max-width: 92vw;
+      text-align: center;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    progress {
+      width: min(420px, 80vw);
+      height: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="boot">
+    <div>Loading GTA III…</div>
+    <progress id="load-progress" value="0" max="100"></progress>
+    <div id="status">Starting</div>
+  </div>
+  <canvas class="emscripten" id="canvas" width="1280" height="720" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <link rel="stylesheet" href="touch.css?v=iii-re3dos34">
+<script src="../../assets/js/padcore.js?v=20260927c"></script>
+<script src="../../assets/js/pixr-engine-pad.js?v=20261204a"></script>
+  <script src="pointer.js?v=iii-re3dos37"></script>
+  <script src="touch.js?v=iii-re3dos34"></script>
+  <script src="audio-loader.js?v=iii-re3dos40"></script>
+  <script src="../../assets/js/pixr-cheats-pc.js?v=20261203p"></script>
+  <script src="../../assets/js/cheats-gta3.js?v=20261203s"></script>
+  <script src="pixr-controls.js?v=iii-re3dos37"></script>
+  <script src="pixr-bridge.js?v=iii-re3dos40"></script>
+  <script>
+    (function () {
+      const boot = document.getElementById("boot");
+      const status = document.getElementById("status");
+      const progress = document.getElementById("load-progress");
+      const canvas = document.getElementById("canvas");
+      const BUILD = "iii-re3dos42";
+      /* Bump only when game.data itself is repacked. */
+      const DATA_VER = "data-20261115";
+      const IMG = "/gamefiles/models/gta3.img";
+      let packageReady = false;
+      let runtimeReady = false;
+      let bootOk = false;
+      let bootFailed = false;
+      let reportedReady = false;
+
+      try {
+        Object.defineProperty(document, "hidden", { configurable: true, get: function () { return false; } });
+        Object.defineProperty(document, "visibilityState", { configurable: true, get: function () { return "visible"; } });
+      } catch (_) {}
+      try { document.hasFocus = function () { return true; }; } catch (_) {}
+
+      /* Debug beacon for the local server only. On pixr.dev every call was a 404 hitting OVH
+         (100+ per game start), which counts toward their per-IP request limit. */
+      var DBG_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+      function dbg(msg) {
+        if (!DBG_LOCAL) return;
+        try {
+          fetch("/pixr-debug?m=" + encodeURIComponent(String(msg).slice(0, 800)), { method: "GET", keepalive: true }).catch(function () {});
+        } catch (_) {}
+      }
+
+      function postProgress(payload) {
+        markActivity();
+        try {
+          window.parent?.postMessage(Object.assign({ event: "pixr-progress" }, payload), "*");
+        } catch (_) {}
+      }
+
+      /* Stall watchdog: after a deploy the 294 MB game.data (and small extras)
+         can stop receiving bytes mid-way and the run dependencies never clear.
+         No progress for STALL_MS → reload once automatically (same tab), then
+         give up with a clear message. Reset as soon as the menu is ready. */
+      const STALL_MS = 45000;
+      const STALL_KEY = "pixr.gta3.stallRetry." + BUILD;
+      let lastActivity = Date.now();
+      function markActivity() { lastActivity = Date.now(); }
+      function stallRetries() {
+        try { return Number(sessionStorage.getItem(STALL_KEY)) || 0; } catch (_) { return 0; }
+      }
+      function clearStallRetries() {
+        try { sessionStorage.removeItem(STALL_KEY); } catch (_) {}
+      }
+      setInterval(function () {
+        if (reportedReady || bootFailed) return;
+        if (Date.now() - lastActivity < STALL_MS) return;
+        const n = stallRetries();
+        if (n >= 1) {
+          failBoot("Téléchargement bloqué — recharge la page (Cmd/Ctrl+R).");
+          return;
+        }
+        try { sessionStorage.setItem(STALL_KEY, String(n + 1)); } catch (_) {}
+        markActivity();
+        setStatus("Connexion lente — nouvel essai…");
+        try { window.parent?.postMessage({ event: "pixr-stall-retry" }, "*"); } catch (_) {}
+        setTimeout(function () { location.reload(); }, 600);
+      }, 2000);
+
+      function setStatus(text) {
+        markActivity();
+        if (status) status.textContent = text || "";
+      }
+
+      function failBoot(reason) {
+        if (bootFailed) return;
+        bootFailed = true;
+        boot.classList.add("fail");
+        setStatus("Boot failed: " + reason);
+        dbg("FAIL " + reason);
+        postProgress({ pct: 95 }); // never claim done/100
+        try {
+          window.parent?.postMessage({ event: "pixr-error", message: reason }, "*");
+        } catch (_) {}
+      }
+
+      // game.js XHR for game.data throws NetworkError without calling failBoot — surface it.
+      window.addEventListener("error", function (ev) {
+        const msg = String((ev && (ev.message || ev.error && ev.error.message)) || "");
+        if (/game\.data|NetworkError|Downloading data/i.test(msg)) {
+          failBoot(msg || "game.data missing");
+        }
+      });
+      window.addEventListener("unhandledrejection", function (ev) {
+        const reason = ev && ev.reason;
+        const msg = String((reason && reason.message) || reason || "");
+        if (/game\.data|NetworkError|package error/i.test(msg)) {
+          failBoot(msg || "game.data missing");
+        }
+      });
+
+      function maybeReady() {
+        if (reportedReady || bootFailed || !bootOk) return;
+        reportedReady = true;
+        clearStallRetries();
+        boot.classList.add("hidden");
+        canvas.focus();
+        /* Do NOT set __pixrInGame here — that pointer-locks on the frontend
+         * menu and freezes the OS cursor (keyboard-only). emSyncPointer sets
+         * it only once GS_PLAYING_GAME and the pause menu is closed. */
+        try { window.__pixrInGame = false; } catch (_) {}
+        try { document.body.classList.add("game-started"); } catch (_) {}
+        postProgress({ done: true, pct: 100 });
+        try {
+          window.parent?.postMessage({ type: "pixr-engine-ready", build: BUILD }, "*");
+        } catch (_) {}
+        dbg("READY canvas=" + canvas.width + "x" + canvas.height);
+      }
+
+      let newGameReported = false;
+      let newGameDoneSent = false;
+
+      function postNewGame(payload) {
+        try {
+          window.parent?.postMessage(Object.assign({ event: "pixr-newgame" }, payload), "*");
+        } catch (_) {}
+      }
+
+      function finishNewGameWhenReady() {
+        if (newGameDoneSent) return;
+        const done = function () {
+          if (newGameDoneSent) return;
+          newGameDoneSent = true;
+          postNewGame({ phase: "done" });
+        };
+        if (typeof window.__pixrEnsureCuts !== "function") {
+          done();
+          return;
+        }
+        /* Don't hold the black screen forever if cuts.img is slow on mobile. */
+        let settled = false;
+        const finish = function () {
+          if (settled) return;
+          settled = true;
+          done();
+        };
+        const t = setTimeout(finish, 6000);
+        Promise.resolve(window.__pixrEnsureCuts(BUILD)).then(function () {
+          clearTimeout(t);
+          finish();
+        }, function () {
+          clearTimeout(t);
+          finish();
+        });
+      }
+
+      function onEngineLine(line, isErr) {
+        const t = String(line || "");
+        if (!t) return;
+        if (/Cannot find desired video mode|selecting device cancelled|Failed to select|glfwCreateWindow failed|abort\(|Assertion failed/i.test(t)) {
+          failBoot(t.slice(0, 200));
+          return;
+        }
+        /* Keep the Pixr loading bar up through the legal/wallpaper splash.
+           That screen is NOT more network downloads — it is the engine loading
+           menu textures from MEMFS. Only reveal when the real frontend menu is up. */
+        if (/Using windowed WebGL video mode/i.test(t)) {
+          bootOk = true;
+          setStatus("Preparing menu…");
+          postProgress({ pct: 88 });
+        } else if (/gGameState = GS_INIT_ONCE/i.test(t)) {
+          bootOk = true;
+          setStatus("Loading title screen…");
+          postProgress({ pct: 91 });
+        } else if (/gGameState = GS_INIT_FRONTEND/i.test(t)) {
+          bootOk = true;
+          setStatus("Loading menu…");
+          postProgress({ pct: 95 });
+        } else if (/gGameState = GS_FRONTEND|LOAD frontend|LOAD sprite/i.test(t)) {
+          bootOk = true;
+          setStatus("Menu ready");
+          postProgress({ pct: 99 });
+          maybeReady();
+        }
+
+        const chunk = t.match(/pixr-loadchunk\s+(\d+)\/(\d+)/i);
+        if (chunk && newGameReported) {
+          const cur = Number(chunk[1]);
+          const tot = Number(chunk[2]) || 73;
+          postNewGame({ phase: "chunk", loaded: cur, total: tot, pct: Math.round((cur / tot) * 100) });
+        } else if (/pixr-newgame-start/i.test(t)) {
+          newGameReported = true;
+          newGameDoneSent = false;
+          postNewGame({ phase: "start" });
+          if (typeof window.__pixrEnsureCuts === "function") {
+            try { window.__pixrEnsureCuts(BUILD); } catch (_) {}
+          }
+        } else if (/pixr-playing/i.test(t) && newGameReported) {
+          postNewGame({ phase: "playing" });
+          finishNewGameWhenReady();
+        }
+        if (/gGameState = GS_/i.test(t) || isErr) dbg((isErr ? "err: " : "out: ") + t);
+      }
+
+      function fileExists(path) {
+        try {
+          FS.stat(path);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // Call only after game.data is mounted (onRuntimeInitialized).
+      function ensureGamefilesCwd(strict) {
+        try {
+          if (!fileExists("/gamefiles")) {
+            if (strict) failBoot("/gamefiles missing from game.data");
+            return false;
+          }
+          FS.chdir("/gamefiles");
+          const imgOk = fileExists(IMG);
+          let imgSize = -1;
+          try { imgSize = FS.stat(IMG).size; } catch (_) {}
+          dbg("cwd=" + FS.cwd() + " img=" + imgOk + " size=" + imgSize);
+          if (strict && !imgOk) {
+            failBoot("gta3.img missing after game.data mount");
+            return false;
+          }
+          return imgOk;
+        } catch (e) {
+          if (strict) failBoot("chdir: " + e);
+          return false;
+        }
+      }
+
+      window.Module = {
+        print: function (t) {
+          if (t) {
+            console.log(t);
+            onEngineLine(t, false);
+          }
+        },
+        printErr: function (t) {
+          if (arguments.length > 1) t = Array.prototype.slice.call(arguments).join(" ");
+          console.error(t);
+          onEngineLine(t, true);
+        },
+        locateFile: function (path, prefix) {
+          /* game.data has its own stamp: a code deploy must not force a 294 MB re-download. */
+          const ver = /\.data$/i.test(path) ? DATA_VER : BUILD;
+          return (prefix || "") + path + "?v=" + ver;
+        },
+        instantiateWasm: function (imports, receiveInstance) {
+          fetch("game.wasm?v=" + BUILD).then(function (r) {
+            if (!r.ok) throw new Error("game.wasm " + r.status);
+            return r.arrayBuffer();
+          }).then(function (bytes) {
+            return WebAssembly.instantiate(bytes, imports);
+          }).then(function (result) {
+            window.__pixrWasmRaw = result.instance.exports;
+            const wrapped = receiveInstance(result.instance, result.module);
+            window.__pixrWasm = wrapped || result.instance.exports;
+          }).catch(function (err) {
+            failBoot(String(err && err.message || err));
+          });
+          return {};
+        },
+        preMainLoop: function () {
+          const q = window.__pixrCheatQueue;
+          if (!q || !q.length) return;
+          const batch = q.splice(0, q.length);
+          for (let i = 0; i < batch.length; i++) {
+            try { batch[i](); }
+            catch (e) { console.warn("[cheats]", e); }
+          }
+        },
+        preRun: [function () {
+          // Paths may exist before file bytes are written — never failBoot here.
+          try { FS.mkdir("/saves"); } catch (_) {}
+          try {
+            FS.mount(FS.filesystems.IDBFS, {}, "/saves");
+            Module.addRunDependency("sync_saves");
+            /* Never let an IDB sync that does not call back block the boot. */
+            let saveSyncDone = false;
+            const releaseSaves = function () {
+              if (saveSyncDone) return;
+              saveSyncDone = true;
+              Module.removeRunDependency("sync_saves");
+            };
+            setTimeout(function () {
+              if (!saveSyncDone) console.warn("[Saves] IDBFS sync timeout — continuing");
+              releaseSaves();
+            }, 8000);
+            FS.syncfs(true, function (err) {
+              if (err) console.warn("[Saves] IDBFS sync:", err);
+              releaseSaves();
+            });
+          } catch (e) {
+            console.warn("[Saves] IDBFS mount failed:", e);
+          }
+        }],
+        canvas: (function () {
+          let glLostCount = 0;
+          canvas.addEventListener("webglcontextlost", function (e) {
+            try { e.preventDefault(); } catch (_) {}
+            glLostCount += 1;
+            /* Mobile Safari often drops GL once during rotate / chrome resize.
+               Only abort if it keeps happening before the menu is up. */
+            if (glLostCount >= 3 && !bootOk) failBoot("WebGL context lost");
+            else dbg("webglcontextlost #" + glLostCount);
+          }, false);
+          canvas.addEventListener("webglcontextrestored", function () {
+            dbg("webglcontextrestored");
+          }, false);
+          return canvas;
+        })(),
+        setStatus: function (text) {
+          markActivity();
+          if (!window.Module.setStatus.last) window.Module.setStatus.last = { time: Date.now(), text: "" };
+          if (text === window.Module.setStatus.last.text) return;
+          window.Module.setStatus.last.text = text;
+          const m = text && text.match(/([^(]+)\((\d+(\.\d+)?)\/(\d+)\)/);
+          if (m) {
+            const loaded = parseFloat(m[2]);
+            const total = parseFloat(m[4]);
+            const pctDl = total > 0 ? Math.floor((loaded / total) * 100) : 0;
+            setStatus("Downloading game.data " + pctDl + "%");
+            if (progress) {
+              progress.value = loaded;
+              progress.max = total;
+            }
+            if (total > 0) {
+              /* Download = 2→50%. Later phases own 50→100 so a cache hit
+                 does not dump the bar at 94% with nothing left to show. */
+              const pct = 2 + (loaded / total) * 48;
+              postProgress({ pct: pct, loaded: loaded, total: total });
+              if (loaded >= total) packageReady = true;
+            }
+          } else if (text) {
+            setStatus(text);
+            if (/^Mounting MEMFS/i.test(text)) {
+              const mm = text.match(/(\d+)\s*\/\s*(\d+)/);
+              if (mm) {
+                const a = Number(mm[1]);
+                const b = Number(mm[2]) || 1;
+                postProgress({ pct: 50 + (a / b) * 22 });
+              }
+            } else if (/MEMFS complete/i.test(text)) {
+              postProgress({ pct: 72 });
+            } else if (/Loading audio cache|Boot extras ready|Extras ready/i.test(text)) {
+              postProgress({ pct: 78 });
+            } else if (/Starting engine|Preparing/i.test(text)) {
+              postProgress({ pct: 84 });
+            }
+          }
+          // Never treat empty setStatus as success.
+        },
+        onRuntimeInitialized: function () {
+          runtimeReady = true;
+          if (!ensureGamefilesCwd(true)) return;
+          /* Mouse bindings (LMB fire, RMB lock-on) must survive re3.ini reload. */
+          try {
+            if (window.PIXR_seedRe3Ini) window.PIXR_seedRe3Ini(FS);
+          } catch (_) {}
+          dbg("onRuntimeInitialized");
+          setStatus("Starting engine…");
+          postProgress({ pct: 88 });
+          // Safety timeout: if video mode never comes up, surface the failure.
+          setTimeout(function () {
+            if (!bootOk && !bootFailed) {
+              failBoot("Engine started but never reached a usable video mode / frontend (timeout)");
+            }
+          }, 45000);
+        },
+        totalDependencies: 0,
+        monitorRunDependencies: function (left) {
+          markActivity();
+          this.totalDependencies = Math.max(this.totalDependencies, left);
+          if (left) {
+            window.Module.setStatus(
+              "Preparing… (" + (this.totalDependencies - left) + "/" + this.totalDependencies + ")"
+            );
+          }
+        },
+      };
+      if (window.installStreamedAudio) installStreamedAudio(window.Module, BUILD);
+
+      function resumeAudio() {
+        try { window.__pixrUnlockAudio?.(); } catch (_) {}
+      }
+      window.addEventListener("click", resumeAudio);
+      window.addEventListener("keydown", resumeAudio);
+      window.addEventListener("touchstart", resumeAudio, { passive: true });
+
+      // The CSS box stays the size of the stage (the mouse lives there). The WebGL
+      // buffer is that box times the quality scale, so Economy is softer and Ultra
+      // is sharper without a reload and without scaling the iframe.
+      window.__pixrResWant = 1;
+      window.__pixrResScale = 1;
+      window.__pixrTexFilter = "linear";
+      window.__pixrFilterGen = 1;
+      (function installTextureFilter() {
+        // Economy (nearest) overrides the sampler. Every other setting keeps the game's own
+        // min/mag/mipmap choice, which is recorded per texture; only Ultra adds anisotropy.
+        // Nothing is forced on a texture the game did not configure.
+        const protos = [];
+        if (typeof WebGL2RenderingContext !== "undefined") protos.push(WebGL2RenderingContext.prototype);
+        if (typeof WebGLRenderingContext !== "undefined") protos.push(WebGLRenderingContext.prototype);
+        const MIN = 0x2801, MAG = 0x2800, NEAREST = 0x2600, LINEAR = 0x2601, MIP = 0x2700;
+        const NEAREST_MIP = 0x2700, LINEAR_MIP_LINEAR = 0x2703, ANISO = 0x84FE, TEX_2D = 0x0DE1;
+        const mode = () => window.__pixrTexFilter || "linear";
+        const isNearest = () => mode() === "nearest";
+        const wantMin = (r) => (isNearest() ? (r.min >= MIP ? NEAREST_MIP : NEAREST) : r.min);
+        const wantMag = (r) => (isNearest() ? NEAREST : r.mag);
+        protos.forEach((proto) => {
+          if (!proto || proto.__pixrFilter) return;
+          proto.__pixrFilter = true;
+          const origI = proto.texParameteri;
+          const origF = proto.texParameterf;
+          const origBind = proto.bindTexture;
+          const reqOf = (tex) => tex.__pixrReq || (tex.__pixrReq = { min: LINEAR_MIP_LINEAR, mag: LINEAR, set: false });
+          const applyTo = (gl, target, tex) => {
+            const r = reqOf(tex);
+            if (r.set || isNearest()) {
+              origI.call(gl, target, MAG, wantMag(r));
+              origI.call(gl, target, MIN, wantMin(r));
+            }
+            const ext = gl.__pixrAniso || (gl.__pixrAniso = gl.getExtension("EXT_texture_filter_anisotropic") || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic"));
+            if (ext) origF.call(gl, target, ext.TEXTURE_MAX_ANISOTROPY_EXT || ANISO, mode() === "aniso" ? 8 : 1);
+          };
+          proto.texParameteri = function (target, pname, param) {
+            if (pname === MIN || pname === MAG) {
+              const tex = this.__pixrBound && this.__pixrBound[target];
+              const r = tex ? reqOf(tex) : { min: LINEAR_MIP_LINEAR, mag: LINEAR, set: true };
+              if (tex) r.set = true;
+              if (pname === MIN) { r.min = param; param = wantMin(r); }
+              else { r.mag = param; param = wantMag(r); }
+            }
+            return origI.call(this, target, pname, param);
+          };
+          proto.bindTexture = function (target, tex) {
+            origBind.call(this, target, tex);
+            if (!this.__pixrBound) this.__pixrBound = {};
+            this.__pixrBound[target] = tex || null;
+            if (!tex || target !== TEX_2D) return;
+            const gen = window.__pixrFilterGen || 1;
+            if (tex.__pixrGen === gen) return;
+            tex.__pixrGen = gen;
+            try { applyTo(this, target, tex); } catch (_) {}
+          };
+        });
+      })();
+      (function installCanvasSync() {
+        let syncTimer = 0;
+        let lastW = 0;
+        let lastH = 0;
+        let lastReport = false;
+        const mobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "")
+          || (navigator.maxTouchPoints > 0 && window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        const LOD = { low: 0.8, medium: 1.2, high: 1.5, ultra: 1.8 };
+        let lastLodId = "ultra";
+        window.__pixrApplyLod = function () { applyLod(lastLodId); };
+        function fitScale() {
+          const c = document.getElementById("canvas");
+          const cssW = Math.max(2, Math.round((c && c.clientWidth) || window.innerWidth || 2));
+          const cssH = Math.max(2, Math.round((c && c.clientHeight) || window.innerHeight || 2));
+          let s = Number(window.__pixrResWant) || 1;
+          if (s < 0.35) s = 0.35;
+          if (s > 2) s = 2;
+          const cap = mobile ? 1280 : 2560;
+          const long = Math.max(cssW, cssH) * s;
+          if (long > cap) s = cap / Math.max(cssW, cssH);
+          window.__pixrResScale = s;
+          return { cssW, cssH, s };
+        }
+        function bufferSize() {
+          const fit = fitScale();
+          return {
+            w: Math.max(2, Math.round(fit.cssW * fit.s)),
+            h: Math.max(2, Math.round(fit.cssH * fit.s)),
+          };
+        }
+        function applyLod(id) {
+          let value = LOD[id];
+          if (value == null) return;
+          let tries = 0;
+          const tick = () => {
+            tries += 1;
+            try {
+              const heap = window.Module && window.Module.HEAPF32;
+              if (heap) {
+                const lod = 2070844 >> 2;
+                const prefs = 379312 >> 2;
+                const cur = heap[lod];
+                if (cur >= 0.4 && cur <= 3 && prefs < heap.length) {
+                  heap[lod] = value;
+                  heap[prefs] = value;
+                  return;
+                }
+              }
+            } catch (_) {}
+            if (tries < 40) setTimeout(tick, 500);
+          };
+          tick();
+        }
+        function syncCanvas(report) {
+          const c = document.getElementById("canvas");
+          if (!c) return;
+          try {
+            c.style.setProperty("width", "100%", "important");
+            c.style.setProperty("height", "100%", "important");
+            c.style.left = "0px";
+            c.style.top = "0px";
+            c.style.transform = "none";
+            c.style.objectFit = "fill";
+          } catch (_) {}
+          const size = bufferSize();
+          const w = size.w;
+          const h = size.h;
+          if (c.width !== w || c.height !== h) {
+            if (Math.abs(w - lastW) >= 2 || Math.abs(h - lastH) >= 2 || c.width !== w || c.height !== h) {
+              lastW = w;
+              lastH = h;
+              try {
+                if (typeof Module !== "undefined" && typeof Module.setCanvasSize === "function") {
+                  Module.setCanvasSize(w, h, true);
+                } else {
+                  c.width = w;
+                  c.height = h;
+                }
+              } catch (_) {
+                try { c.width = w; c.height = h; } catch (__) {}
+              }
+              try { window.dispatchEvent(new Event("resize")); } catch (_) {}
+            }
+          }
+          if (report) {
+            try {
+              parent.postMessage({ event: "pixr-picture", w: c.width, h: c.height, filter: window.__pixrTexFilter || "linear" }, "*");
+            } catch (_) {}
+          }
+        }
+        function scheduleSync(report) {
+          if (report) lastReport = true;
+          if (syncTimer) return;
+          syncTimer = setTimeout(function () {
+            syncTimer = 0;
+            const reportNow = lastReport;
+            lastReport = false;
+            syncCanvas(reportNow);
+          }, mobile ? 180 : 50);
+        }
+        syncCanvas(false);
+        setInterval(() => syncCanvas(false), mobile ? 1000 : 250);
+        window.addEventListener("resize", () => scheduleSync(false));
+        window.addEventListener("orientationchange", () => scheduleSync(false));
+        window.addEventListener("message", function (ev) {
+          const d = ev && ev.data;
+          if (!d || typeof d !== "object") return;
+          if (d.event === "pixr-quality") {
+            let s = Number(d.resolutionScale);
+            if (!s || s < 0.35) s = 1;
+            if (d.hidpi && (window.__pixrRealDpr || 1) > 1) s *= Math.min(window.__pixrRealDpr, 2);
+            window.__pixrResWant = Math.max(0.35, Math.min(s, 2));
+            const filter = d.textureFilter === "nearest" || d.textureFilter === "aniso" ? d.textureFilter : "linear";
+            if (filter !== window.__pixrTexFilter) {
+              window.__pixrTexFilter = filter;
+              window.__pixrFilterGen = (window.__pixrFilterGen || 1) + 1;
+            }
+            lastLodId = d.id || lastLodId;
+            applyLod(d.id);
+            scheduleSync(!!d.report);
+            return;
+          }
+          if (d.event === "pixr-resize" || d.event === "pixr-display" || d.event === "pixr-focus") {
+            scheduleSync(false);
+          }
+        });
+      })();
+
+      /* game.data (294 MB) in resumable Range chunks instead of one XHR.
+         A single huge request that dies mid-way (seen stuck at 194/294 MB)
+         had no retry; here a stalled chunk is aborted and resumed from the
+         last byte received. The buffer is handed to the packager through
+         Module.getPreloadedPackage, so its own XHR never runs. */
+      const DATA_URL = "game.data?v=" + DATA_VER;
+      const DATA_CHUNK = 16 * 1024 * 1024;
+      const DATA_PARALLEL = 3;
+      const DATA_STALL_MS = 20000;
+      const DATA_TRIES = 8;
+
+      function reportData(loaded, total) {
+        const now = Date.now();
+        if (loaded < total && now - (reportData.last || 0) < 120) return;
+        reportData.last = now;
+        window.Module.setStatus("Downloading data... (" + loaded + "/" + total + ")");
+      }
+
+      async function readBody(resp, base, start, end, buf, onBytes, ctrl, arm) {
+        /* Copy the part of this body that falls in [start, end] into buf. */
+        const reader = resp.body.getReader();
+        let abs = base;
+        for (;;) {
+          const step = await reader.read();
+          if (step.done) break;
+          arm();
+          const v = step.value;
+          const from = Math.max(abs, start);
+          const to = Math.min(abs + v.length, end + 1);
+          if (to > from) {
+            buf.set(v.subarray(from - abs, to - abs), from);
+            onBytes(to - from);
+          }
+          abs += v.length;
+          if (abs > end) {
+            try { ctrl.abort(); } catch (_) {}
+            break;
+          }
+        }
+        return abs;
+      }
+
+      async function fetchRange(start, end, buf, onBytes) {
+        let pos = start;
+        for (let attempt = 0; attempt < DATA_TRIES; attempt++) {
+          if (attempt) {
+            setStatus("Connexion instable — reprise du téléchargement…");
+            await new Promise(function (r) { setTimeout(r, Math.min(8000, 1000 * attempt)); });
+          }
+          const ctrl = new AbortController();
+          let timer = 0;
+          const arm = function () {
+            clearTimeout(timer);
+            timer = setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, DATA_STALL_MS);
+          };
+          try {
+            arm();
+            const resp = await fetch(DATA_URL, {
+              headers: { Range: "bytes=" + pos + "-" + end },
+              signal: ctrl.signal,
+              cache: attempt ? "no-store" : "default",
+            });
+            if (resp.status !== 206 && resp.status !== 200) throw new Error("HTTP " + resp.status);
+            const base = resp.status === 206 ? pos : 0;
+            await readBody(resp, base, pos, end, buf, function (n) { pos += n; onBytes(n); }, ctrl, arm);
+            clearTimeout(timer);
+            if (pos > end) return;
+          } catch (err) {
+            clearTimeout(timer);
+            if (pos > end) return;
+            console.warn("[game.data] chunk " + start + " retry", err && err.message || err);
+          }
+        }
+        throw new Error("game.data chunk " + start + " failed after " + DATA_TRIES + " tries");
+      }
+
+      async function downloadGameData() {
+        if (!window.fetch || !window.AbortController || !window.ReadableStream) return null;
+        /* Probe: first chunk tells us the total size and whether Range works. */
+        const probeCtrl = new AbortController();
+        let probeTimer = 0;
+        const probeArm = function () {
+          clearTimeout(probeTimer);
+          probeTimer = setTimeout(function () { try { probeCtrl.abort(); } catch (_) {} }, DATA_STALL_MS);
+        };
+        let probe = null;
+        for (let attempt = 0; attempt < 4 && !probe; attempt++) {
+          if (attempt) await new Promise(function (r) { setTimeout(r, 1000 * attempt); });
+          const c = attempt ? new AbortController() : probeCtrl;
+          const t = setTimeout(function () { try { c.abort(); } catch (_) {} }, DATA_STALL_MS);
+          try {
+            probe = await fetch(DATA_URL, {
+              headers: { Range: "bytes=0-" + (DATA_CHUNK - 1) },
+              signal: c.signal,
+              cache: attempt ? "no-store" : "default",
+            });
+          } catch (err) {
+            console.warn("[game.data] probe retry", err && err.message || err);
+          }
+          clearTimeout(t);
+          if (probe && attempt) {
+            /* Later attempts own their controller; re-point the stall abort at it. */
+            probeCtrl.abort = function () { try { c.abort(); } catch (_) {} };
+          }
+        }
+        if (!probe) throw new Error("game.data unreachable");
+        let total = 0;
+        if (probe.status === 206) {
+          const m = String(probe.headers.get("Content-Range") || "").match(/\/(\d+)\s*$/);
+          total = m ? Number(m[1]) : 0;
+        } else if (probe.status === 200) {
+          total = Number(probe.headers.get("Content-Length")) || 0;
+        }
+        if (!(total > 0)) {
+          try { probe.body && probe.body.cancel(); } catch (_) {}
+          return null;
+        }
+        const buf = new Uint8Array(total);
+        let loaded = 0;
+        const onBytes = function (n) { loaded += n; reportData(loaded, total); };
+        reportData(0, total);
+
+        if (probe.status === 200) {
+          /* No Range support (e.g. a cached full copy): stream it whole. */
+          probeArm();
+          await readBody(probe, 0, 0, total - 1, buf, onBytes, probeCtrl, probeArm);
+          clearTimeout(probeTimer);
+          if (loaded < total) throw new Error("game.data truncated " + loaded + "/" + total);
+          return buf.buffer;
+        }
+
+        const firstEnd = Math.min(DATA_CHUNK, total) - 1;
+        let firstPos = 0;
+        try {
+          probeArm();
+          await readBody(probe, 0, 0, firstEnd, buf, function (n) { firstPos += n; onBytes(n); }, probeCtrl, probeArm);
+        } catch (_) {}
+        clearTimeout(probeTimer);
+        const jobs = [];
+        if (firstPos <= firstEnd) jobs.push([firstPos, firstEnd]);
+        for (let s = firstEnd + 1; s < total; s += DATA_CHUNK) jobs.push([s, Math.min(s + DATA_CHUNK, total) - 1]);
+        let next = 0;
+        const worker = async function () {
+          while (next < jobs.length) {
+            const job = jobs[next++];
+            await fetchRange(job[0], job[1], buf, onBytes);
+          }
+        };
+        const workers = [];
+        for (let i = 0; i < DATA_PARALLEL; i++) workers.push(worker());
+        await Promise.all(workers);
+        reportData(total, total);
+        if (loaded < total) throw new Error("game.data incomplete " + loaded + "/" + total);
+        return buf.buffer;
+      }
+
+      setStatus("Fetching engine…");
+      postProgress({ pct: 8 });
+      dbg("boot " + BUILD);
+      /* Warm the small engine files while game.data downloads. */
+      try { fetch("game.wasm?v=" + BUILD).catch(function () {}); } catch (_) {}
+      const script = document.createElement("script");
+      script.src = "game.js?v=" + BUILD;
+      script.onerror = function () {
+        failBoot("game.js missing");
+      };
+      const appendEngine = function () { document.head.appendChild(script); };
+      const startEngine = function () {
+        downloadGameData().then(function (data) {
+          if (data) {
+            let pending = data;
+            window.Module.getPreloadedPackage = function () {
+              const out = pending;
+              pending = null;
+              return out;
+            };
+          }
+          appendEngine();
+        }, function (err) {
+          failBoot(String(err && err.message || err));
+        });
+      };
+      startEngine();
+    })();
+  </script>
+</body>
+</html>
