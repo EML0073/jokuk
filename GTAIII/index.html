@@ -103,7 +103,7 @@
          can stop receiving bytes mid-way and the run dependencies never clear.
          No progress for STALL_MS → reload once automatically (same tab), then
          give up with a clear message. Reset as soon as the menu is ready. */
-      const STALL_MS = 45000;
+      const STALL_MS = 120000;
       const STALL_KEY = "pixr.gta3.stallRetry." + BUILD;
       let lastActivity = Date.now();
       function markActivity() { lastActivity = Date.now(); }
@@ -654,22 +654,60 @@
         window.Module.setStatus("Downloading data... (" + loaded + "/" + total + ")");
       }
 
-      async function downloadDataPart(index) {
+      async function downloadDataPart(index, onProgress) {
         const suffix = String(index).padStart(2, "0");
         const url = "game.data.part" + suffix;
+        const expected = index === DATA_PART_COUNT - 1 ? DATA_LAST_PART_SIZE : DATA_PART_SIZE;
         let lastError;
         for (let attempt = 0; attempt < 4; attempt++) {
+          let controller = null;
+          let timeout = 0;
           try {
-            const response = await fetch(url, { cache: attempt ? "reload" : "default" });
+            controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+            if (controller) timeout = setTimeout(function () { controller.abort(); }, 90000);
+            if (onProgress) onProgress(0);
+            const response = await fetch(url, {
+              cache: attempt ? "reload" : "default",
+              signal: controller ? controller.signal : undefined
+            });
             if (!response.ok) throw new Error(url + " HTTP " + response.status);
-            const bytes = await response.arrayBuffer();
-            const expected = index === DATA_PART_COUNT - 1 ? DATA_LAST_PART_SIZE : DATA_PART_SIZE;
-            if (bytes.byteLength !== expected) {
-              throw new Error(url + " size mismatch: " + bytes.byteLength + "/" + expected);
+            let bytes;
+            if (response.body && typeof response.body.getReader === "function") {
+              const reader = response.body.getReader();
+              const chunks = [];
+              let received = 0;
+              while (true) {
+                const part = await reader.read();
+                if (part.done) break;
+                if (part.value && part.value.byteLength) {
+                  chunks.push(part.value);
+                  received += part.value.byteLength;
+                  if (onProgress) onProgress(received);
+                }
+              }
+              if (received !== expected) {
+                throw new Error(url + " size mismatch: " + received + "/" + expected);
+              }
+              bytes = new Uint8Array(received);
+              let offset = 0;
+              for (let i = 0; i < chunks.length; i++) {
+                bytes.set(chunks[i], offset);
+                offset += chunks[i].byteLength;
+              }
+            } else {
+              const buffer = await response.arrayBuffer();
+              if (onProgress) onProgress(buffer.byteLength);
+              if (buffer.byteLength !== expected) {
+                throw new Error(url + " size mismatch: " + buffer.byteLength + "/" + expected);
+              }
+              bytes = new Uint8Array(buffer);
             }
-            return new Uint8Array(bytes);
+            if (timeout) clearTimeout(timeout);
+            return bytes;
           } catch (error) {
+            if (timeout) clearTimeout(timeout);
             lastError = error;
+            if (onProgress) onProgress(0);
             console.warn("[game.data] part " + suffix + " retry " + (attempt + 1), error);
             if (attempt < 3) {
               setStatus("Retrying game data part " + suffix + "…");
@@ -684,18 +722,25 @@
         if (!window.fetch) throw new Error("Fetch API unavailable");
         const output = new Uint8Array(DATA_TOTAL);
         let nextPart = 0;
-        let loaded = 0;
+        const partProgress = new Array(DATA_PART_COUNT).fill(0);
+        function updateProgress(index, received) {
+          partProgress[index] = received;
+          let loaded = 0;
+          for (let i = 0; i < partProgress.length; i++) loaded += partProgress[i];
+          reportData(Math.min(loaded, DATA_TOTAL), DATA_TOTAL);
+        }
         reportData(0, DATA_TOTAL);
 
         async function worker() {
           while (true) {
             const index = nextPart++;
             if (index >= DATA_PART_COUNT) return;
-            const bytes = await downloadDataPart(index);
+            const bytes = await downloadDataPart(index, function (received) {
+              updateProgress(index, received);
+            });
             const offset = index * DATA_PART_SIZE;
             output.set(bytes, offset);
-            loaded += bytes.byteLength;
-            reportData(loaded, DATA_TOTAL);
+            updateProgress(index, bytes.byteLength);
           }
         }
 
@@ -718,7 +763,7 @@
       script.onerror = function () {
         failBoot("game.js missing");
       };
-      const appendEngine = function () { document.head.appendChild(script); };
+      const appendEngine = function () {\n        /* Reattach the optional audio loader to the exact Module instance used by Emscripten. */\n        try {\n          window.__pixrBuild = BUILD;\n          if (typeof window.installStreamedAudio === "function") window.installStreamedAudio(window.Module, BUILD);\n        } catch (e) { console.warn("[pixr-audio] loader install", e); }\n        document.head.appendChild(script);\n      };
       const startEngine = function () {
         downloadGameData().then(function (data) {
           if (data) {
