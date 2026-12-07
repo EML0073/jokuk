@@ -66,7 +66,7 @@
       const status = document.getElementById("status");
       const progress = document.getElementById("load-progress");
       const canvas = document.getElementById("canvas");
-      const BUILD = "iii-re3dos46";
+      const BUILD = "iii-re3dos47";
       /* Bump only when game.data itself is repacked. */
       const DATA_VER = "data-20261115";
       const IMG = "/gamefiles/models/gta3.img";
@@ -771,7 +771,14 @@
       script.onerror = function () {
         failBoot("game.js missing");
       };
-      const appendEngine = function () {\n        /* Reattach the optional audio loader to the exact Module instance used by Emscripten. */\n        try {\n          window.__pixrBuild = BUILD;\n          if (typeof window.installStreamedAudio === "function") window.installStreamedAudio(window.Module, BUILD);\n        } catch (e) { console.warn("[pixr-audio] loader install", e); }\n        document.head.appendChild(script);\n      };
+      const appendEngine = function () {
+        /* Reattach the optional audio loader to the exact Module instance used by Emscripten. */
+        try {
+          window.__pixrBuild = BUILD;
+          if (typeof window.installStreamedAudio === "function") window.installStreamedAudio(window.Module, BUILD);
+        } catch (e) { console.warn("[pixr-audio] loader install", e); }
+        document.head.appendChild(script);
+      };
       const startEngine = function () {
         downloadGameData().then(function (data) {
           if (data) {
