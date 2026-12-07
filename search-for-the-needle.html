@@ -460,7 +460,7 @@ window.GAME_U = function (p) {
                 });
             };
             loaderReady = true;
-            InstallBlurFocusBlocker();
+            // Do not install the blur overlay: it can cover Unity dialogs and block their controls.
             StartUnityInstance_IfUnloaded();
         };
         script.onerror = function () { console.error("loader not found: " + loaderUrl); };
