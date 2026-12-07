@@ -66,7 +66,7 @@
       const status = document.getElementById("status");
       const progress = document.getElementById("load-progress");
       const canvas = document.getElementById("canvas");
-      const BUILD = "iii-re3dos45";
+      const BUILD = "iii-re3dos46";
       /* Bump only when game.data itself is repacked. */
       const DATA_VER = "data-20261115";
       const IMG = "/gamefiles/models/gta3.img";
@@ -386,7 +386,7 @@
             const loaded = parseFloat(m[2]);
             const total = parseFloat(m[4]);
             const pctDl = total > 0 ? Math.floor((loaded / total) * 100) : 0;
-            setStatus("Downloading game.data " + pctDl + "%");
+            setStatus(window.__pixrGta3PartStatus || ("Downloading game.data " + pctDl + "%"));
             if (progress) {
               progress.value = loaded;
               progress.max = total;
@@ -729,8 +729,9 @@
           let loaded = 0;
           for (let i = 0; i < partProgress.length; i++) loaded += partProgress[i];
           const safeLoaded = Math.min(loaded, DATA_TOTAL);
+          window.__pixrGta3PartStatus = "Downloading game.data — part " + String(index).padStart(2, "0") + "/" + String(DATA_PART_COUNT - 1) + ": " + (received / 1048576).toFixed(2) + " / " + ((index === DATA_PART_COUNT - 1 ? DATA_LAST_PART_SIZE : DATA_PART_SIZE) / 1048576).toFixed(2) + " MB; total " + (safeLoaded / 1048576).toFixed(2) + " / " + (DATA_TOTAL / 1048576).toFixed(2) + " MB (" + Math.floor(safeLoaded * 100 / DATA_TOTAL) + "%)";
           reportData(safeLoaded, DATA_TOTAL);
-          setStatus("Downloading game.data — part " + String(index).padStart(2, "0") + "/14: " + (received / 1048576).toFixed(2) + " / " + ((index === DATA_PART_COUNT - 1 ? DATA_LAST_PART_SIZE : DATA_PART_SIZE) / 1048576).toFixed(2) + " MB; total " + (safeLoaded / 1048576).toFixed(2) + " / " + (DATA_TOTAL / 1048576).toFixed(2) + " MB (" + Math.floor(safeLoaded * 100 / DATA_TOTAL) + "%)");
+          setStatus(window.__pixrGta3PartStatus);
         }
         reportData(0, DATA_TOTAL);
 
@@ -755,6 +756,7 @@
         if (completedBytes !== DATA_TOTAL) {
           throw new Error("game.data incomplete: " + completedBytes + "/" + DATA_TOTAL);
         }
+        window.__pixrGta3PartStatus = "";
         reportData(DATA_TOTAL, DATA_TOTAL);
         return output.buffer;
       }
