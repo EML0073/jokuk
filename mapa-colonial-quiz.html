@@ -31,20 +31,20 @@ const empires=[
 ];
 const zones=[
 {name:"Canadá",x:160,y:126,empire:0},
-{name:"India",x:455,y:302,empire:0},
+{name:"India",x:466,y:291,empire:0},
 {name:"Australia",x:594,y:449,empire:0},
-{name:"África occidental",x:315,y:354,empire:1},
-{name:"Indochina",x:526,y:322,empire:1},
-{name:"África Oriental",x:390,y:386,empire:2},
-{name:"África del Sudoeste",x:359,y:461,empire:2},
-{name:"Libia",x:358,y:303,empire:3},
-{name:"Asia Oriental",x:545,y:125,empire:4},
+{name:"África occidental",x:326,y:346,empire:1},
+{name:"Indochina",x:526,y:301,empire:1},
+{name:"África Oriental",x:397,y:371,empire:2},
+{name:"África del Sudoeste",x:362,y:425,empire:2},
+{name:"Libia",x:371,y:278,empire:3},
+{name:"Asia Oriental",x:608,y:119,empire:4},
 {name:"Alaska",x:34,y:81,empire:5},
-{name:"Corea",x:649,y:209,empire:6},
-{name:"Sáhara Occidental",x:302,y:343,empire:7},
-{name:"Mozambique",x:410,y:441,empire:8},
-{name:"Indonesia",x:570,y:373,empire:9},
-{name:"Congo",x:359,y:385,empire:10}
+{name:"Corea",x:628,y:184,empire:6},
+{name:"Sáhara Occidental",x:307,y:316,empire:7},
+{name:"Mozambique",x:409,y:411,empire:8},
+{name:"Indonesia",x:562,y:356,empire:9},
+{name:"Congo",x:360,y:369,empire:10}
 ];
 const $=s=>document.querySelector(s);let mode="study",activeEmpire=0,questions=[],qIndex=0,selected=new Set(),locked=false,score=0,results=[];
 const canvas=$("#mapCanvas"),ctx=canvas.getContext("2d"),mapImg=new Image();mapImg.crossOrigin="anonymous";mapImg.onload=()=>{ctx.fillStyle="#f1f1f1";ctx.fillRect(0,0,715,597);ctx.save();ctx.translate(715,0);ctx.rotate(Math.PI/2);ctx.drawImage(mapImg,0,0,597,715);ctx.restore();};mapImg.onerror=()=>{$("#mapHelp").textContent="No se ha podido cargar el mapa. Comprueba la conexión e inténtalo de nuevo.";};mapImg.src=MAP_URL;
