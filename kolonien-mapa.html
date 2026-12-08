@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101522"><title>Kolonia-inperioen mapa interaktiboa - Historia</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--panel2:#1b2b40;--line:#293b52;--text:#edf4f5;--muted:#9aabba;--accent:#72e0cb;--accent2:#8eb8ff;--good:#67d8a2;--bad:#ff8792;--shadow:0 24px 70px #02071180}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#1d3b4b 0,transparent 36%),radial-gradient(ellipse at 90% 15%,#24264b 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.6 'DM Sans',system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(#7890a10d 1px,transparent 1px),linear-gradient(90deg,#7890a10d 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,#000,transparent 80%)}
+.wrap{position:relative;max-width:1450px;margin:auto;padding:42px 24px 64px}
+header{text-align:center;margin:0 auto 28px;animation:rise .7s both}
+header:before{content:"HISTORIA · IKASKETA INTERAKTIBOA";display:inline-block;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.2em;margin-bottom:12px}
+h1{font:800 clamp(30px,4.2vw,48px)/1.12 Manrope,sans-serif;letter-spacing:-.045em;margin:0 0 12px;background:linear-gradient(100deg,#fff 15%,#a9d8e2 55%,#8fe5d1);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p,.muted,.help{color:var(--muted)}header p{font-size:15px;margin:0}
+.tabs,.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:20px 0}
+.btn{border:1px solid #354a61;background:#1a2a3e;color:#dce8ed;padding:11px 17px;border-radius:12px;font:700 13px 'DM Sans',sans-serif;letter-spacing:.01em;cursor:pointer;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 24px #0003}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.active,.btn.primary{background:linear-gradient(110deg,#72e0cb,#9ce8d9);color:#102a2a;border-color:transparent;box-shadow:0 7px 24px #72e0cb26}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,.72fr);gap:20px;align-items:start}
+.panel{background:linear-gradient(145deg,#17263aee,#101b2cee);border:1px solid #34485c;border-radius:22px;padding:20px;box-shadow:var(--shadow);backdrop-filter:blur(16px);animation:rise .7s both}
+.layout>.panel:nth-child(2){animation-delay:.12s}
+.map-title{font-size:10px;color:#a8bdc9;letter-spacing:.16em;font-weight:800;margin:0 0 13px}
+.mapbox{position:relative;width:100%;aspect-ratio:715/597;overflow:hidden;border-radius:15px;background:#e9edf0;line-height:0;box-shadow:0 12px 35px #02071150;border:1px solid #ffffff26}
+.mapbox canvas,.mapbox svg{position:absolute;inset:0;width:100%;height:100%}.mapbox canvas{object-fit:fill}.pins{overflow:visible}
+.pin,.metro-pin{cursor:pointer;outline:none;transition:opacity .25s}
+.pin circle,.metro-pin circle{transition:r .2s,fill .25s,stroke .2s;filter:drop-shadow(0 2px 3px #10182070)}
+.pin:hover circle,.pin:focus circle,.metro-pin:hover circle,.metro-pin:focus circle{r:14;stroke:#fff;stroke-width:3.5}
+.pins.exam-mode .pin circle,.pins.exam-mode .metro-pin circle{r:11;fill:#26354a!important;stroke:#fff;stroke-width:2.6}
+.pins.exam-mode .pin text,.pins.exam-mode .metro-pin text{display:none}
+.pins.exam-mode .metro-pin.europe-pin circle{r:11;stroke-width:2.6}
+.pin circle{stroke:#fff;stroke-width:2.6}.pin text{font:700 12px 'DM Sans',sans-serif;fill:#fff;paint-order:stroke;stroke:#152233;stroke-width:2.5px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin.selected circle{stroke:#fff;stroke-width:4;fill:#00a88e!important;animation:pop .28s}.pin.correct circle{stroke:#38d996;stroke-width:4;fill:#159a62!important}.pin.wrong circle{stroke:#ff7180;stroke-width:4;fill:#d12d46!important}.pin.study-active circle{stroke:#fff;stroke-width:3.5}.pin.study-dim{opacity:.2}
+.metro-pin circle{fill:#ffd166;stroke:#34230a;stroke-width:2.5}.metro-pin.europe-pin circle{stroke-width:1.8}.metro-pin.europe-pin text{font-size:8px}.metro-pin text{font:800 10px 'DM Sans',sans-serif;fill:#241800;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.help{font-size:13px;margin:14px 2px 0}
+.side h2{font:750 22px Manrope,sans-serif;margin:3px 0 12px;letter-spacing:-.025em}
+.tag{display:inline-flex;align-items:center;border:1px solid #3c5965;background:#1b3944;border-radius:999px;padding:5px 11px;color:#9ce8d9;font-size:10px;font-weight:800;letter-spacing:.12em;margin-bottom:11px}
+.detail{min-height:125px;padding:18px;border:1px solid #354a60;border-radius:16px;background:linear-gradient(135deg,#1d3044,#17263a);box-shadow:inset 0 1px #ffffff08}
+.detail strong{font:750 21px Manrope,sans-serif;letter-spacing:-.025em}
+.prompt{font:750 clamp(20px,2.2vw,25px)/1.3 Manrope,sans-serif;letter-spacing:-.03em;margin:12px 0}
+.status{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:700;gap:10px}
+.bar{height:7px;background:#293b50;border-radius:20px;overflow:hidden;margin:10px 0 18px}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0;transition:width .55s cubic-bezier(.2,.8,.2,1);border-radius:20px;box-shadow:0 0 14px #72e0cb70}
+.feedback{min-height:48px;margin-top:14px;color:var(--muted);font-size:13px}.feedback.good{color:var(--good)}.feedback.bad{color:#ff9aa3}
+.hide{display:none!important}.score{font:800 42px Manrope,sans-serif;color:var(--accent);letter-spacing:-.05em}.small{font-size:13px;color:var(--muted)}
+.empire-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.empire-list button{display:flex;align-items:center;gap:9px;text-align:left;background:#18283b;color:#dce8ed;border:1px solid #30445a;border-radius:11px;padding:10px 11px;cursor:pointer;font:600 12px 'DM Sans',sans-serif;transition:all .2s}
+.empire-list button:hover{border-color:#72e0cb;transform:translateY(-1px);background:#20384a}.empire-list button.active{border-color:var(--accent);background:#1d4147;color:#c9fff1;box-shadow:inset 0 0 0 1px #72e0cb22}
+.swatch{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 3px #ffffff0b}
+.choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.choice{font-size:11px;font-weight:600;border:1px solid #3a5065;border-radius:8px;padding:6px 9px;color:#c0d0da;background:#192a3c}
+.legend-note{font-size:13px;color:var(--muted);margin:14px 0 0}
+.admin-tools{margin-top:14px;padding:15px;border:1px solid #40566c;border-radius:14px;background:#101d2d;animation:rise .25s both}
+.admin-tools input{max-width:100%;padding:10px 12px;border-radius:9px;border:1px solid #435b70;background:#0b1624;color:var(--text);font:inherit}.admin-tools .actions{justify-content:flex-start;margin:10px 0}.admin-tools .small{margin:5px 0}
+.edit-pin{cursor:grab!important;touch-action:none}.edit-pin:active{cursor:grabbing!important}.edit-pin circle{stroke:#fff!important;stroke-width:3!important;filter:drop-shadow(0 1px 3px #000)}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{r:8}65%{r:16}100%{r:11}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.wrap{padding:28px 14px 42px}.panel{padding:16px}}
+@media(max-width:480px){.panel{padding:12px;border-radius:16px}.empire-list{grid-template-columns:1fr 1fr}.prompt{font-size:19px}.wrap{padding:22px 9px 32px}header{margin-bottom:20px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style></head><body><main class="wrap">
+<header><h1>Kolonia-inperioen mapa interaktiboa</h1><p>Ikasi metropoli bakoitzaren koloniak mapan kokatzen eta praktikatu Historia azterketarako.</p></header>
+<nav class="tabs"><button class="btn active" data-mode="study">Mapa ikasi</button><button class="btn" data-mode="exam">Azterketa praktikatu</button></nav>
+<section class="layout"><div class="panel"><p class="map-title">MAPA MUTUA · SAKATU ZENBAKIDUN PUNTUAK</p>
+<div class="mapbox"><canvas id="mapCanvas" width="715" height="597" aria-label="Munduko mapa mutua"></canvas><svg id="pins" class="pins" viewBox="0 0 715 597" role="group" aria-label="Kolonien eta metropolien puntuak"></svg></div>
+<div class="choices"><span class="choice">Metropoliak eta koloniak</span></div>
+<div class="actions"><button class="btn" id="adminOpen">Administrazio-menua</button></div><section id="adminPanel" class="admin-tools hide"><strong>Administrazio-menua</strong><div id="adminLogin"><p class="small">Sartu pasahitza puntuen kokapenak editatzeko.</p><input id="adminPassword" type="password" placeholder="Pasahitza" autocomplete="off"><button class="btn primary" id="adminUnlock">Sartu</button><p class="feedback" id="adminMessage"></p></div><div id="adminEditor" class="hide"><p class="small">Arrastatu mapako puntu urdinak eta horiak nahi duzun lekura.</p><div class="actions"><button class="btn primary" id="adminSave">Gorde kokapenak</button><button class="btn" id="adminCopy">Koordenatuak kopiatu</button><button class="btn" id="adminReset">Jatorrizko kokapenak</button><button class="btn" id="adminClose">Itxi</button></div><p class="feedback" id="adminStatus"></p></div></section><p class="help" id="mapHelp">Ikasketa moduan, aukeratu metropoli bat haren koloniak mapan nabarmentzeko.</p>
+<div id="empireList" class="empire-list"></div></div>
+<aside class="panel">
+<section id="studyPanel"><span class="tag">IKASKETA MODUA</span><h2 id="studyTitle">Aukeratu metropoli bat</h2><div class="detail" id="studyDetail"><span class="muted">Sakatu metropoli baten izena haren lurraldeak eta dagozkien puntuak ikusteko.</span></div><p class="legend-note">Gogoratu lurralde bakoitzaren izena eta kokapena. Mapako zenbakiek zerrendako lurraldeak adierazten dituzte.</p></section>
+<section id="examPanel" class="hide"><div class="status"><span id="counter">1. metropolia / 11</span><span id="score">Asmatutakoak: 0</span></div><div class="bar"><span id="progress"></span></div><span class="tag">AZTERKETAKO GALDERA</span><div class="prompt" id="question">Zein lurralde kontrolatzen zituen…?</div><p class="muted">Aukeratu mapan metropoli honi dagozkion puntu guztiak, eta sakatu «Egiaztatu».</p><div class="choices" id="selectedList"><span class="choice">Ez duzu lurralderik aukeratu</span></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="btn primary" id="check">Erantzuna egiaztatu</button><button class="btn hide" id="next">Hurrengo metropolia →</button></div><div class="actions"><button class="btn" id="clear">Aukeraketa garbitu</button><button class="btn" id="showAnswer">Erantzuna erakutsi</button></div></section>
+<section id="resultPanel" class="hide"><span class="tag">AZTERKETAREN EMAITZA</span><h2>Amaitu duzu</h2><div class="score" id="finalScore">0 / 11</div><p id="resultText" class="muted"></p><button class="btn primary" id="again">Azterketa berriro egin</button></section>
+</aside></section></main>
+<script>
+const MAP_URL="https://raw.githubusercontent.com/EML0073/jokuk/main/Screenshot%202026-12-08%2019.57.07.png";
+const empireSubjects=["Erresuma Batuak","Frantziak","Alemaniak","Italiak","Errusiak","Ameriketako Estatu Batuek","Japoniak","Espainiak","Portugalek","Herbehereek","Belgikak"];function empireSubject(i){return empireSubjects[i]||empires[i].name;}
+const empires=[
+{name:"Erresuma Batua",zones:[0,1,2]},
+{name:"Frantzia",zones:[3,4]},
+{name:"Alemania",zones:[5,6]},
+{name:"Italia",zones:[7]},
+{name:"Errusia",zones:[8]},
+{name:"Ameriketako Estatu Batuak",zones:[9]},
+{name:"Japonia",zones:[10]},
+{name:"Espainia",zones:[11]},
+{name:"Portugal",zones:[12]},
+{name:"Herbehereak",zones:[13]},
+{name:"Belgika",zones:[14]}
+];
+const zones=[
+{name:"Kanada",x:140,y:134,empire:0},
+{name:"India",x:504,y:259,empire:0},
+{name:"Australia",x:624,y:401,empire:0},
+{name:"Mendebaldeko Afrika",x:339,y:271,empire:1},
+{name:"Indochina",x:569,y:282,empire:1},
+{name:"Ekialdeko Afrika",x:415,y:347,empire:2},
+{name:"Hego-mendebaldeko Afrika",x:370,y:391,empire:2},
+{name:"Libia",x:368,y:249,empire:3},
+{name:"Asia Erdialdea",x:534,y:136,empire:4},
+{name:"Alaska",x:62,y:63,empire:5},
+{name:"Korea",x:602,y:197,empire:6},
+{name:"Mendebaldeko Sahara",x:307,y:257,empire:7},
+{name:"Mozambike",x:415,y:385,empire:8},
+{name:"Indonesia",x:584,y:336,empire:9},
+{name:"Kongo",x:387,y:337,empire:10}
+];
+const metropolises=[
+{name:"Erresuma Batua",x:335,y:161,empire:0},
+{name:"Frantzia",x:340,y:188,empire:1},
+{name:"Alemania",x:362,y:171,empire:2},
+{name:"Italia",x:368,y:209,empire:3},
+{name:"Errusia",x:407,y:157,empire:4},
+{name:"Ameriketako Estatu Batuak",x:138,y:206,empire:5},
+{name:"Japonia",x:630,y:203,empire:6},
+{name:"Espainia",x:333,y:207,empire:7},
+{name:"Portugal",x:318,y:207,empire:8},
+{name:"Herbehereak",x:350,y:161,empire:9},
+{name:"Belgika",x:345,y:173,empire:10}
+];
+const $=s=>document.querySelector(s);let mode="study",activeEmpire=0,questions=[],qIndex=0,selected=new Set(),locked=false,score=0,results=[],adminUnlocked=false,dragTarget=null; const ORIGINAL_ZONES=zones.map(z=>({x:z.x,y:z.y})),ORIGINAL_METROS=metropolises.map(m=>({x:m.x,y:m.y})),COORD_KEY="jokuk_colonial_map_points_v2"; function loadSavedCoords(){try{const d=JSON.parse(localStorage.getItem(COORD_KEY)||"null");if(d&&d.zones&&d.metropolises&&d.zones.length===zones.length&&d.metropolises.length===metropolises.length){d.zones.forEach((p,i)=>{zones[i].x=+p.x;zones[i].y=+p.y});d.metropolises.forEach((p,i)=>{metropolises[i].x=+p.x;metropolises[i].y=+p.y});}}catch(e){console.warn(e)}} loadSavedCoords();
+const canvas=$("#mapCanvas"),ctx=canvas.getContext("2d"),mapImg=new Image();mapImg.crossOrigin="anonymous";mapImg.onload=()=>{ctx.fillStyle="#f1f1f1";ctx.fillRect(0,0,715,597);ctx.save();ctx.translate(715,0);ctx.rotate(Math.PI/2);ctx.drawImage(mapImg,0,0,597,715);ctx.restore();};mapImg.onerror=()=>{$("#mapHelp").textContent="Ezin izan da mapa kargatu. Egiaztatu Interneteko konexioa eta saiatu berriro.";};mapImg.src=MAP_URL;
+$("#pins").innerHTML=zones.map((z,i)=>'<g class="pin" tabindex="0" role="button" aria-label="Zona: '+z.name+'" data-zone="'+i+'"><circle cx="'+z.x+'" cy="'+z.y+'" r="12" fill="#26354a"></circle><text x="'+z.x+'" y="'+z.y+'">'+(i+1)+'</text></g>').join("")+metropolises.map((m,i)=>{const eu=[0,1,2,3,7,8,9,10].includes(i);return '<g class="metro-pin'+(eu?' europe-pin':'')+'" tabindex="0" role="button" aria-label="Metrópoli: '+m.name+'" data-metro="'+i+'"><circle cx="'+m.x+'" cy="'+m.y+'" r="'+(eu?7:10)+'"></circle><text x="'+m.x+'" y="'+m.y+'">M</text></g>';}).join("");
+$("#empireList").innerHTML=empires.map((e,i)=>'<button data-empire="'+i+'"><span class="swatch" style="background:hsl('+(i*32+175)+' 65% 58%)"></span>'+e.name+'</button>').join("");
+function paintStudy(){const e=empires[activeEmpire];$("#empireList").querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===activeEmpire));$("#studyTitle").textContent=e.name;$("#studyDetail").innerHTML='<span class="tag">METROPOLI KOLONIALA</span><br><strong>'+e.name+'</strong><p>Maparen arabera kontrolatzen zituen lurraldeak:</p><b>'+e.zones.map(i=>zones[i].name).join(" · ")+'</b>';document.querySelectorAll(".pin").forEach((g,i)=>{g.classList.toggle("study-active",e.zones.includes(i));g.classList.toggle("study-dim",!e.zones.includes(i));g.querySelector("circle").setAttribute("fill",e.zones.includes(i)?"hsl("+(activeEmpire*32+175)+" 65% 43%)":"#26354a");});}
+function setMode(m){mode=m;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===m));$("#studyPanel").classList.toggle("hide",m!=="study");$("#empireList").classList.toggle("hide",m!=="study");$("#examPanel").classList.toggle("hide",m!=="exam");$("#resultPanel").classList.add("hide");$("#pins").classList.toggle("exam-mode",m==="exam");if(m==="study"){paintStudy();$("#mapHelp").textContent="M hizkidun puntu horiek metropoliak dira; zenbakidunek, koloniak. Aukeratu metropoli bat haren koloniak nabarmentzeko.";}else{startExam();$("#mapHelp").textContent="Aukeratu adierazitako metropoliari dagozkion puntu guztiak."}}
+function startExam(){questions=[...empires.keys()].sort(()=>Math.random()-.5);qIndex=0;score=0;results=[];selected.clear();locked=false;$("#examPanel").classList.remove("hide");$("#resultPanel").classList.add("hide");renderQuestion();}
+function renderQuestion(){locked=false;selected.clear();const ei=questions[qIndex],e=empires[ei];$("#counter").textContent=(qIndex+1)+". metropolia / "+empires.length;$("#score").textContent="Asmatutakoak: "+score;$("#progress").style.width=(qIndex/empires.length*100)+"%";$("#question").textContent="Aukeratu mapan "+empireSubject(ei)+" metropolia eta haren kolonia guztiak.";$("#feedback").textContent="";$("#feedback").className="feedback";$("#check").classList.remove("hide");$("#next").classList.add("hide");$("#showAnswer").disabled=false;$("#pins").querySelectorAll(".pin").forEach(g=>{g.classList.remove("selected","correct","wrong","study-active","study-dim");g.querySelector("circle").setAttribute("fill","#26354a");});updateSelected();}
+function updateSelected(){$("#selectedList").innerHTML=selected.size?[...selected].sort((a,b)=>a-b).map(i=>'<span class="choice">'+(i+1)+'. '+zones[i].name+'</span>').join(""):'<span class="choice">Ez duzu lurralderik aukeratu</span>';}
+function toggleZone(i){if(mode==="study"){activeEmpire=zones[i].empire;paintStudy();$("#studyDetail").innerHTML="<strong>"+zones[i].name+"</strong><p>"+empires[zones[i].empire].name+"</p>";return;}toggleExamPoint("z",i);}
+function toggleMetro(i){if(mode==="study"){const m=metropolises[i];activeEmpire=m.empire;paintStudy();$("#studyDetail").innerHTML="<strong>"+m.name+"</strong><p>"+empires[m.empire].zones.map(n=>zones[n].name).join(", ")+"</p>";return;}toggleExamPoint("m",i);}
+function toggleExamPoint(t,i){if(locked)return;const k=t+":"+i;if(selected.has(k))selected.delete(k);else selected.add(k);const target=document.querySelector(t==="z"?'[data-zone="'+i+'"]':'[data-metro="'+i+'"]');target.classList.toggle("selected",selected.has(k));updateSelected();}
+function updateSelected(){$("#selectedList").textContent=selected.size?[...selected].map(k=>{const [t,n]=k.split(":");return t==="m"?metropolises[+n].name:zones[+n].name;}).join(", "):"Ez duzu punturik aukeratu";}
+function checkAnswer(reveal=false){if(locked)return;const ei=questions[qIndex],e=empires[ei],correct=new Set(e.zones.map(i=>"z:"+i));correct.add("m:"+ei);const wrong=[...selected].filter(k=>!correct.has(k)),missing=[...correct].filter(k=>!selected.has(k)),perfect=!wrong.length&&!missing.length;if(perfect&&!reveal)score++;results.push({empire:e.name,perfect});locked=true;document.querySelectorAll(".pin,.metro-pin").forEach(g=>{const k=g.dataset.zone!==undefined?"z:"+g.dataset.zone:"m:"+g.dataset.metro;g.classList.remove("selected");g.classList.toggle("correct",correct.has(k));g.classList.toggle("wrong",selected.has(k)&&!correct.has(k));});$("#feedback").className="feedback "+(perfect&&!reveal?"good":"bad");$("#feedback").textContent=reveal?"Erantzuna: "+empireSubject(ei)+" eta "+e.zones.map(i=>zones[i].name).join(", "):perfect?"Oso ondo. Puntu guztiak zuzen aukeratu dituzu.":"Ez da zuzena. Erantzuna: "+empireSubject(ei)+" eta "+e.zones.map(i=>zones[i].name).join(", ")+ ".";$("#check").classList.add("hide");$("#next").classList.remove("hide");$("#showAnswer").disabled=true;$("#score").textContent="Asmatutakoak: "+score;}function nextQuestion(){qIndex++;if(qIndex>=questions.length){$("#examPanel").classList.add("hide");$("#resultPanel").classList.remove("hide");$("#finalScore").textContent=score+" / "+empires.length;$("#resultText").textContent=score===empires.length?"Ederki! Mapako metropoli guztiak menperatzen dituzu.":"Berrikusi ikasketa moduan huts egin dituzun metropoliak eta saiatu berriro.";$("#progress").style.width="100%";return;}renderQuestion();}
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+$("#empireList").addEventListener("click",e=>{const b=e.target.closest("[data-empire]");if(b){activeEmpire=Number(b.dataset.empire);paintStudy();}});
+$("#pins").addEventListener("click",e=>{const m=e.target.closest("[data-metro]");if(m){toggleMetro(Number(m.dataset.metro));return;}const z=e.target.closest("[data-zone]");if(z)toggleZone(Number(z.dataset.zone));});
+$("#pins").addEventListener("keydown",e=>{const m=e.target.closest("[data-metro]");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggleMetro(Number(m.dataset.metro));return;}const z=e.target.closest("[data-zone]");if(z&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggleZone(Number(z.dataset.zone));}});
+$("#check").addEventListener("click",()=>checkAnswer(false));$("#next").addEventListener("click",nextQuestion);$("#clear").addEventListener("click",()=>{if(locked)return;selected.clear();$("#pins").querySelectorAll(".pin,.metro-pin").forEach(g=>g.classList.remove("selected"));updateSelected();});$("#showAnswer").addEventListener("click",()=>checkAnswer(true));$("#again").addEventListener("click",startExam);
+function renderPoints(){document.querySelectorAll("[data-zone]").forEach((g,i)=>{g.setAttribute("transform","translate("+zones[i].x+","+zones[i].y+")");g.querySelector("circle").setAttribute("cx",0);g.querySelector("circle").setAttribute("cy",0);g.querySelector("text").setAttribute("x",0);g.querySelector("text").setAttribute("y",0)});document.querySelectorAll("[data-metro]").forEach((g,i)=>{g.setAttribute("transform","translate("+metropolises[i].x+","+metropolises[i].y+")");g.querySelector("circle").setAttribute("cx",0);g.querySelector("circle").setAttribute("cy",0);g.querySelector("text").setAttribute("x",0);g.querySelector("text").setAttribute("y",0)})} function coordData(){return {zones:zones.map(({x,y})=>({x:Math.round(x),y:Math.round(y)})),metropolises:metropolises.map(({x,y})=>({x:Math.round(x),y:Math.round(y)}))}} $("#adminOpen").addEventListener("click",()=>$("#adminPanel").classList.toggle("hide")); $("#adminUnlock").addEventListener("click",()=>{if($("#adminPassword").value==="20120607"){adminUnlocked=true;$("#adminLogin").classList.add("hide");$("#adminEditor").classList.remove("hide");document.querySelectorAll(".pin,.metro-pin").forEach(g=>g.classList.add("edit-pin"));$("#adminStatus").textContent="Editatzeko modua aktibatuta: arrastatu puntuak."}else{$("#adminMessage").textContent="Pasahitz okerra.";$("#adminPassword").value=""}}); $("#adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")$("#adminUnlock").click()}); $("#pins").addEventListener("pointerdown",e=>{if(!adminUnlocked)return;const g=e.target.closest("[data-zone],[data-metro]");if(g){e.preventDefault();dragTarget=g;}}); $("#pins").addEventListener("pointermove",e=>{if(!adminUnlocked||!dragTarget)return;const p=$("#pins").createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform($("#pins").getScreenCTM().inverse()),x=Math.max(0,Math.min(715,q.x)),y=Math.max(0,Math.min(597,q.y)),zi=dragTarget.dataset.zone,mi=dragTarget.dataset.metro;if(zi!==undefined){zones[+zi].x=x;zones[+zi].y=y}else{metropolises[+mi].x=x;metropolises[+mi].y=y}dragTarget.setAttribute("transform","translate("+x+","+y+")");dragTarget.querySelector("circle").setAttribute("cx",0);dragTarget.querySelector("circle").setAttribute("cy",0);dragTarget.querySelector("text").setAttribute("x",0);dragTarget.querySelector("text").setAttribute("y",0)}); $("#pins").addEventListener("pointerup",()=>dragTarget=null); $("#pins").addEventListener("pointercancel",()=>dragTarget=null); $("#adminSave").addEventListener("click",()=>{localStorage.setItem(COORD_KEY,JSON.stringify(coordData()));$("#adminStatus").textContent="Kokapenak nabigatzaile honetan gorde dira."}); $("#adminCopy").addEventListener("click",async()=>{const s=JSON.stringify(coordData(),null,2);try{await navigator.clipboard.writeText(s);$("#adminStatus").textContent="Koordenatuak kopiatu dira. Bidali aldaketa iraunkorretarako."}catch(e){$("#adminStatus").textContent=s}}); $("#adminReset").addEventListener("click",()=>{zones.forEach((z,i)=>Object.assign(z,ORIGINAL_ZONES[i]));metropolises.forEach((m,i)=>Object.assign(m,ORIGINAL_METROS[i]));localStorage.removeItem(COORD_KEY);renderPoints();$("#adminStatus").textContent="Jatorrizko kokapenak berrezarri dira."}); $("#adminClose").addEventListener("click",()=>{adminUnlocked=false;dragTarget=null;document.querySelectorAll(".pin,.metro-pin").forEach(g=>g.classList.remove("edit-pin"));$("#adminPanel").classList.add("hide");$("#adminEditor").classList.add("hide");$("#adminLogin").classList.remove("hide");$("#adminPassword").value=""}); renderPoints();
+paintStudy();
+</script></body></html>
