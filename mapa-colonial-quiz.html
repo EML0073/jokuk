@@ -31,36 +31,36 @@ const empires=[
 {name:"Belgika",zones:[14]}
 ];
 const zones=[
-{name:"Kanada",x:160,y:126,empire:0},
-{name:"India",x:466,y:291,empire:0},
-{name:"Australia",x:594,y:449,empire:0},
-{name:"Mendebaldeko Afrika",x:326,y:346,empire:1},
-{name:"Indochina",x:526,y:301,empire:1},
-{name:"Ekialdeko Afrika",x:397,y:371,empire:2},
-{name:"Hego-mendebaldeko Afrika",x:362,y:425,empire:2},
-{name:"Libia",x:371,y:278,empire:3},
-{name:"Asia Erdialdea",x:608,y:119,empire:4},
-{name:"Alaska",x:43,y:81,empire:5},
-{name:"Korea",x:628,y:184,empire:6},
-{name:"Mendebaldeko Sahara",x:307,y:316,empire:7},
-{name:"Mozambike",x:409,y:411,empire:8},
-{name:"Indonesia",x:562,y:356,empire:9},
-{name:"Kongo",x:360,y:369,empire:10}
+{name:"Kanada",x:140,y:134,empire:0},
+{name:"India",x:504,y:259,empire:0},
+{name:"Australia",x:624,y:401,empire:0},
+{name:"Mendebaldeko Afrika",x:339,y:271,empire:1},
+{name:"Indochina",x:569,y:282,empire:1},
+{name:"Ekialdeko Afrika",x:415,y:347,empire:2},
+{name:"Hego-mendebaldeko Afrika",x:370,y:391,empire:2},
+{name:"Libia",x:368,y:249,empire:3},
+{name:"Asia Erdialdea",x:534,y:136,empire:4},
+{name:"Alaska",x:62,y:63,empire:5},
+{name:"Korea",x:602,y:197,empire:6},
+{name:"Mendebaldeko Sahara",x:307,y:257,empire:7},
+{name:"Mozambike",x:415,y:385,empire:8},
+{name:"Indonesia",x:584,y:336,empire:9},
+{name:"Kongo",x:387,y:337,empire:10}
 ];
 const metropolises=[
-{name:"Erresuma Batua",x:337,y:135,empire:0},
-{name:"Frantzia",x:341,y:151,empire:1},
-{name:"Alemania",x:363,y:145,empire:2},
-{name:"Italia",x:369,y:174,empire:3},
-{name:"Errusia",x:586,y:79,empire:4},
-{name:"Ameriketako Estatu Batuak",x:174,y:216,empire:5},
-{name:"Japonia",x:654,y:170,empire:6},
-{name:"Espainia",x:323,y:181,empire:7},
-{name:"Portugal",x:312,y:187,empire:8},
-{name:"Herbehereak",x:351,y:135,empire:9},
-{name:"Belgika",x:352,y:144,empire:10}
+{name:"Erresuma Batua",x:335,y:161,empire:0},
+{name:"Frantzia",x:340,y:188,empire:1},
+{name:"Alemania",x:362,y:171,empire:2},
+{name:"Italia",x:368,y:209,empire:3},
+{name:"Errusia",x:407,y:157,empire:4},
+{name:"Ameriketako Estatu Batuak",x:138,y:206,empire:5},
+{name:"Japonia",x:630,y:203,empire:6},
+{name:"Espainia",x:333,y:207,empire:7},
+{name:"Portugal",x:318,y:207,empire:8},
+{name:"Herbehereak",x:350,y:161,empire:9},
+{name:"Belgika",x:345,y:173,empire:10}
 ];
-const $=s=>document.querySelector(s);let mode="study",activeEmpire=0,questions=[],qIndex=0,selected=new Set(),locked=false,score=0,results=[],adminUnlocked=false,dragTarget=null; const ORIGINAL_ZONES=zones.map(z=>({x:z.x,y:z.y})),ORIGINAL_METROS=metropolises.map(m=>({x:m.x,y:m.y})),COORD_KEY="jokuk_colonial_map_points_v1"; function loadSavedCoords(){try{const d=JSON.parse(localStorage.getItem(COORD_KEY)||"null");if(d&&d.zones&&d.metropolises&&d.zones.length===zones.length&&d.metropolises.length===metropolises.length){d.zones.forEach((p,i)=>{zones[i].x=+p.x;zones[i].y=+p.y});d.metropolises.forEach((p,i)=>{metropolises[i].x=+p.x;metropolises[i].y=+p.y});}}catch(e){console.warn(e)}} loadSavedCoords();
+const $=s=>document.querySelector(s);let mode="study",activeEmpire=0,questions=[],qIndex=0,selected=new Set(),locked=false,score=0,results=[],adminUnlocked=false,dragTarget=null; const ORIGINAL_ZONES=zones.map(z=>({x:z.x,y:z.y})),ORIGINAL_METROS=metropolises.map(m=>({x:m.x,y:m.y})),COORD_KEY="jokuk_colonial_map_points_v2"; function loadSavedCoords(){try{const d=JSON.parse(localStorage.getItem(COORD_KEY)||"null");if(d&&d.zones&&d.metropolises&&d.zones.length===zones.length&&d.metropolises.length===metropolises.length){d.zones.forEach((p,i)=>{zones[i].x=+p.x;zones[i].y=+p.y});d.metropolises.forEach((p,i)=>{metropolises[i].x=+p.x;metropolises[i].y=+p.y});}}catch(e){console.warn(e)}} loadSavedCoords();
 const canvas=$("#mapCanvas"),ctx=canvas.getContext("2d"),mapImg=new Image();mapImg.crossOrigin="anonymous";mapImg.onload=()=>{ctx.fillStyle="#f1f1f1";ctx.fillRect(0,0,715,597);ctx.save();ctx.translate(715,0);ctx.rotate(Math.PI/2);ctx.drawImage(mapImg,0,0,597,715);ctx.restore();};mapImg.onerror=()=>{$("#mapHelp").textContent="Ezin izan da mapa kargatu. Egiaztatu Interneteko konexioa eta saiatu berriro.";};mapImg.src=MAP_URL;
 $("#pins").innerHTML=zones.map((z,i)=>'<g class="pin" tabindex="0" role="button" aria-label="Zona: '+z.name+'" data-zone="'+i+'"><circle cx="'+z.x+'" cy="'+z.y+'" r="12" fill="#26354a"></circle><text x="'+z.x+'" y="'+z.y+'">'+(i+1)+'</text></g>').join("")+metropolises.map((m,i)=>'<g class="metro-pin" tabindex="0" role="button" aria-label="Metrópoli: '+m.name+'" data-metro="'+i+'"><circle cx="'+m.x+'" cy="'+m.y+'" r="10"></circle><text x="'+m.x+'" y="'+m.y+'">M</text></g>').join("");
 $("#empireList").innerHTML=empires.map((e,i)=>'<button data-empire="'+i+'"><span class="swatch" style="background:hsl('+(i*32+175)+' 65% 58%)"></span>'+e.name+'</button>').join("");
