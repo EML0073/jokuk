@@ -26,11 +26,11 @@ async function runDownload(opts,res){
  const finalUrl=page.url(),html=await page.content();
  // Give late response bodies a moment to settle.
  await page.waitForTimeout(1200);
- const map=new Map();for(const [url] of records)map.set(url,localPath(url,finalUrl));
- const htmlOut=rewriteHtml(html,finalUrl,map);
- const originPath=localPath(finalUrl,finalUrl)||'assets/page.html';
+ const originPath='site/index.html';
+ const map=new Map();for(const [url] of records){const target=localPath(url,finalUrl);if(target)map.set(url,target)}
+ const htmlOut=rewriteHtml(html,finalUrl,map,originPath);
  const files=[{name:originPath,body:Buffer.from(htmlOut),type:'text/html'}];
- for(const [url,item] of records){const name=map.get(url);if(!name)continue;let body=item.body;if(item.type==='text/css')body=Buffer.from(rewriteCss(body.toString('utf8'),url,map));files.push({name,body,type:item.type})}
+ for(const [url,item] of records){const name=map.get(url);if(!name)continue;let body=item.body;if(item.type==='text/css')body=Buffer.from(rewriteCss(body.toString('utf8'),url,map,name));files.push({name,body,type:item.type})}
  const manifest={requestedUrl:opts.url,finalUrl,capturedAt:new Date().toISOString(),capturedResources:files.length-1,failedRequests:failures.slice(0,500),notes:['The saved HTML is an offline snapshot. JavaScript may still attempt to contact original APIs.','POST responses, service-worker caches, authenticated sessions and browser-internal resources may not be reproducible.']};
  files.push({name:'DOWNLOAD-REPORT.json',body:Buffer.from(JSON.stringify(manifest,null,2)),type:'application/json'});
  res.writeHead(200,{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="web-download.zip"','Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'Content-Disposition'});
