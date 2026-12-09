@@ -1,0 +1,8 @@
+{
+  "name": "jokuk-web-downloader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local browser-assisted website snapshot and ZIP downloader",
+  "scripts": { "start": "node helper.cjs", "install-browser": "playwright install chromium" },
+  "dependencies": { "archiver": "^7.0.1", "playwright": "^1.51.0" }
+}
