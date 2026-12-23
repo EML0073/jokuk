@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114"><title>Entrevista · Zegama</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#101114;color:#f2f2f3}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#20232b 0%,#101114 58%)}
+main{width:min(720px,100%);background:#191b20;border:1px solid #30333b;border-radius:20px;padding:clamp(22px,5vw,42px);box-shadow:0 24px 80px #0006}
+.top{display:flex;justify-content:space-between;align-items:center;color:#a6a8b0;font-size:13px;margin-bottom:22px}
+.track{height:5px;background:#30333b;border-radius:9px;overflow:hidden;margin-bottom:38px}.fill{height:100%;width:0;background:#9b9da7;transition:width .2s}
+.kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9b9da7;margin:0 0 16px}
+h1{font-size:clamp(25px,5vw,36px);line-height:1.25;font-weight:650;letter-spacing:-.03em;margin:0 0 28px;min-height:90px}
+textarea{width:100%;min-height:150px;resize:vertical;border:1px solid #3b3e47;border-radius:12px;background:#111216;color:#f5f5f6;padding:16px;font:inherit;font-size:16px;line-height:1.5;outline:none}
+textarea:focus{border-color:#858894;box-shadow:0 0 0 3px #85889422}
+.hint{color:#858894;font-size:12px;margin:10px 0 26px}
+.controls{display:flex;justify-content:space-between;gap:12px}
+button{border:1px solid #444751;background:#252830;color:#f3f3f4;border-radius:10px;padding:12px 18px;font:inherit;font-size:14px;cursor:pointer}
+button:hover{background:#323640}button.primary{background:#eeeef0;color:#17181b;border-color:#eeeef0;font-weight:650}button.primary:hover{background:#d3d3d7}
+button:disabled{opacity:.35;cursor:not-allowed}
+.done{text-align:center}.done h1{min-height:0}.done p{color:#a6a8b0;line-height:1.6}
+@media(max-width:480px){body{padding:12px}main{border-radius:16px}.controls button{padding:11px 13px}}
+</style></head><body><main>
+<div class="top"><span>ENTREVISTA · ZEGAMA</span><span id="counter">1 / 32</span></div>
+<div class="track"><div class="fill" id="fill"></div></div>
+<section id="questionView"><p class="kicker">Pregunta <span id="number">1</span></p><h1 id="question"></h1>
+<textarea id="answer" placeholder="Escribe aquí la respuesta..." autofocus></textarea>
+<p class="hint">Pulsa Enter para continuar · Mayús + Enter para añadir una línea</p>
+<div class="controls"><button id="prev" type="button">← Anterior</button><button class="primary" id="next" type="button">Siguiente →</button></div></section>
+<section id="doneView" class="done" hidden><p class="kicker">Entrevista completada</p><h1>Has terminado las preguntas.</h1><p>Las respuestas se pueden copiar o descargar en un archivo de texto.</p><div class="controls" style="justify-content:center;flex-wrap:wrap"><button id="copy" type="button">Copiar respuestas</button><button class="primary" id="download" type="button">Descargar .txt</button><button id="restart" type="button">Volver a revisar</button></div></section>
+</main>
+<script>
+const questions=["¿Cómo te llamas (apellido)?","¿Dónde naciste?","¿Cuándo naciste?","¿Dónde pasaste tu infancia?","¿Cuántos erais/sois en la familia?","¿A qué edad viniste al País Vasco?","¿Por qué decidiste emigrar?","¿Por qué elegiste el País Vasco?","¿Cómo fue el proceso de venir? ¿Qué hiciste antes de venir y qué aquí?","¿Cómo llegaste (medio de transporte)?","¿Por qué viniste a Zegama?","¿Qué te ha parecido el pueblo?","¿Conocías a alguien que hubiera emigrado antes?","¿Con quién viniste?","¿Alguien más de tu familia emigró contigo?","¿Qué estudios has hecho y dónde?","¿Tuviste trabajo en tu país de origen?","¿Qué trabajo tienes aquí?","¿Te costó mucho encontrar trabajo?","¿Fue fácil encontrar vivienda?","¿Qué pensabas del País Vasco antes de venir (prejuicios...)?","¿Se han cumplido esas expectativas?","¿Qué diferencias hay entre tu lugar de nacimiento y el País Vasco en cuanto al modo de vida?","¿Qué es lo que más te ha gustado de aquí? ¿Y lo que menos?","¿Qué echas de menos?","¿Vas a tu lugar de nacimiento o tienes intención de ir (de visita)? ¿Cuándo?","¿Tienes hijos/as?","¿Nacieron aquí?","¿Han ido alguna vez o irán alguna vez a tu lugar de nacimiento?","¿Qué opinión dirías que tienen sobre él/ella?","¿Sabes euskera?","¿Dónde o cómo lo aprendiste?/¿Tienes intención de aprenderlo?"];
+const answers=Array(questions.length).fill("");
+let index=0;
+const $=id=>document.getElementById(id);
+function render(){ $("question").textContent=questions[index];$("number").textContent=index+1;$("counter").textContent=(index+1)+" / "+questions.length;$("fill").style.width=((index+1)/questions.length*100)+"%";$("answer").value=answers[index];$("prev").disabled=index===0;$("next").textContent=index===questions.length-1?"Terminar ✓":"Siguiente →";$("questionView").hidden=false;$("doneView").hidden=true;}
+function next(){answers[index]=$("answer").value;if(index<questions.length-1){index++;render();$("answer").focus()}else{showDone()}}
+function showDone(){ $("questionView").hidden=true;$("doneView").hidden=false;$("counter").textContent=questions.length+" / "+questions.length;$("fill").style.width="100%";}
+function output(){return questions.map((q,i)=>q+"\n"+(answers[i].trim()||"(Sin respuesta)")).join("\n\n")}
+$("next").addEventListener("click",next);
+$("prev").addEventListener("click",()=>{answers[index]=$("answer").value;if(index>0){index--;render();$("answer").focus()}});
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();next()}});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(output());$("copy").textContent="Copiado ✓"}catch(e){$("copy").textContent="No se pudo copiar"}});
+$("download").addEventListener("click",()=>{const blob=new Blob([output()],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="entrevista-zegama.txt";a.click();URL.revokeObjectURL(url)});
+$("restart").addEventListener("click",()=>{index=0;render();$("answer").focus()});
+render();
+</script></body></html>
