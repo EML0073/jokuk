@@ -43,6 +43,11 @@ kbd{font:inherit;color:#c5c6d0;border:1px solid #ffffff25;border-radius:5px;padd
 <header><span class="brand">ELKARRIZKETA · ZEGAMA</span><span class="count" id="count">01 / 32</span></header>
 <div class="progress"><div class="bar" id="bar"></div></div>
 <section class="content" id="content" aria-live="polite"><p class="tag" id="tag">GALDERA 01</p><h1 class="question" id="es"></h1><p class="basque" id="eu"></p></section>
+<section class="recorder" id="recorder" aria-live="polite">
+<div class="rec-left"><span class="rec-dot"></span><div><div class="rec-title">AHOTS GRABAKETA</div><div class="rec-status" id="recStatus">Prest grabatzeko</div></div></div>
+<div class="rec-actions"><span class="recording-time" id="recTime">00:00</span><button class="rec-btn start" id="recStart" type="button">Hasi grabatzen</button><button class="rec-btn stop" id="recStop" type="button" disabled>Grabazioa amaitu</button></div>
+<div class="audio-result" id="audioResult"><audio id="audioPlayback" controls></audio><a id="audioDownload" download="elkarrizketa.webm">Deskargatu grabazioa</a></div>
+</section>
 <footer class="bottom"><span class="help"><kbd>Enter</kbd> hurrengoa · <kbd>←</kbd><kbd>→</kbd> nabigatu</span><div class="controls"><button id="back" aria-label="Aurrekoa" title="Aurrekoa">←</button><button id="forward" aria-label="Hurrengoa" title="Hurrengoa">→</button></div></footer>
 </main>
 <script>
@@ -65,4 +70,47 @@ document.addEventListener("keydown",e=>{
  if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1)}
 });
 render();
-</script></body></html>
+</script>
+<script>
+(()=>{
+ const start=document.getElementById("recStart"), stop=document.getElementById("recStop");
+ const status=document.getElementById("recStatus"), timer=document.getElementById("recTime");
+ const panel=document.getElementById("recorder"), result=document.getElementById("audioResult");
+ const playback=document.getElementById("audioPlayback"), download=document.getElementById("audioDownload");
+ if(!start||!stop)return;
+ let recorder=null,stream=null,chunks=[],startedAt=0,clock=null,recordingUrl=null;
+ const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+ start.addEventListener("click",async()=>{
+   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent="Arakatzaile honek ez du grabaketa onartzen";return}
+   start.disabled=true;status.textContent="Mikrofonoaren baimena eskatzen…";
+   try{
+     stream=await navigator.mediaDevices.getUserMedia({audio:true});
+     const types=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"];
+     const mime=types.find(t=>MediaRecorder.isTypeSupported(t));
+     recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+     chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+     recorder.onstop=()=>{
+       const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+       if(recordingUrl)URL.revokeObjectURL(recordingUrl);
+       recordingUrl=URL.createObjectURL(blob);playback.src=recordingUrl;
+       download.href=recordingUrl;download.download="elkarrizketa."+(blob.type.includes("ogg")?"ogg":"webm");
+       result.classList.add("show");status.textContent="Grabazioa prest dago · "+(blob.size/1024/1024).toFixed(2)+" MB";
+       if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+     };
+     recorder.start(1000);startedAt=Date.now();panel.classList.add("recording");
+     status.textContent="Grabatzen…";stop.disabled=false;start.textContent="Grabatzen";
+     clock=setInterval(()=>timer.textContent=fmt(Math.floor((Date.now()-startedAt)/1000)),500);
+   }catch(err){
+     status.textContent=err.name==="NotAllowedError"?"Mikrofonoaren baimena ukatu da":"Ezin izan da grabaketa hasi";
+     if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;start.disabled=false;
+   }
+ });
+ stop.addEventListener("click",()=>{
+   if(!recorder||recorder.state==="inactive")return;
+   recorder.stop();clearInterval(clock);panel.classList.remove("recording");
+   stop.disabled=true;start.disabled=false;start.textContent="Berriro grabatu";
+ });
+ window.addEventListener("beforeunload",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();if(stream)stream.getTracks().forEach(t=>t.stop())});
+})();
+</script>
+</body></html>
