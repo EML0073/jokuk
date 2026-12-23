@@ -24,6 +24,21 @@ button:active:not(:disabled){transform:scale(.94)}button:disabled{opacity:.25;cu
 kbd{font:inherit;color:#c5c6d0;border:1px solid #ffffff25;border-radius:5px;padding:3px 7px;margin:0 3px}
 @media(max-width:600px){body{padding:10px}main{min-height:88svh;border-radius:20px;padding:22px}.content{padding:42px 0}.question{font-size:clamp(32px,9vw,48px)}.help{max-width:180px;line-height:1.8}button{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.recorder{position:relative;z-index:2;margin-top:28px;padding:18px 20px;border:1px solid #ffffff18;border-radius:16px;background:#0b0c11aa;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.rec-left{display:flex;align-items:center;gap:12px}.rec-dot{width:9px;height:9px;border-radius:50%;background:#666b78;box-shadow:0 0 0 5px #ffffff0a}
+.recorder.recording .rec-dot{background:#ff5964;box-shadow:0 0 0 5px #ff596422;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #ff596400}}
+.rec-title{font-size:13px;font-weight:650;color:#e8e8ed}.rec-status{font-size:12px;color:#85899a;margin-top:4px}
+.rec-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rec-btn{width:auto;height:auto;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:650}
+.rec-btn.start{background:#f0f0f3;color:#17181c;border-color:#f0f0f3}
+.rec-btn.stop{background:#4b2028;border-color:#87404a;color:#fff}
+.rec-btn:disabled{opacity:.35}
+.recording-time{font-variant-numeric:tabular-nums;font-size:13px;color:#c5c6d0;min-width:48px}
+.audio-result{width:100%;display:none;gap:10px;align-items:center;flex-wrap:wrap;padding-top:12px;border-top:1px solid #ffffff12}
+.audio-result.show{display:flex}.audio-result audio{width:min(420px,100%);height:36px}
+.audio-result a{font-size:12px;color:#d7d7ff;text-decoration:none}.audio-result a:hover{text-decoration:underline}
+@media(max-width:600px){.recorder{padding:15px}.rec-actions{width:100%}.rec-btn{flex:1}.audio-result audio{width:100%}}
 </style></head><body><main>
 <header><span class="brand">ELKARRIZKETA · ZEGAMA</span><span class="count" id="count">01 / 32</span></header>
 <div class="progress"><div class="bar" id="bar"></div></div>
